@@ -36,7 +36,9 @@ Uses existing Contentful Fitbit photography, exact Figma logo/panel icons,
 Instrument Sans, existing rich-text/media components, and Framer Motion panels.
 The Work ↔ Fitbit transition uses one measured Web Animations overlay; both real
 layouts remain mounted, preserving scroll position and the animation origin.
-Navigation and browser Back/Forward use the same path. Rapid navigation queues
+Navigation and browser Back/Forward use the same path. The legacy native page-
+transition provider is bypassed only on the review route so it cannot start a
+second transition on hash-history events. Rapid navigation queues
 the latest request, and resizing safely settles the active transition.
 
 Before a production release, resolve the dependency security advisory reported by
