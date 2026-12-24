@@ -1,18 +1,7 @@
-// A transition owns one clone outside both scroll containers. Neither real tile
-// is unmounted, so its measured origin survives forward, reverse, and history.
-const properties = [
-  "paddingTop",
-  "paddingRight",
-  "paddingBottom",
-  "paddingLeft",
-  "marginTop",
-  "marginBottom",
-  "fontSize",
-  "fontWeight",
-  "fontStyle",
-  "textTransform",
-  "lineHeight",
-  "letterSpacing",
+// A single overlay owns the tile geometry; the three text lines are independent
+// fixed-size layers. Scaling layers avoids mobile font reflow/rasterization and
+// prevents the card's changing height from clipping or shuffling its text.
+const boxProperties = [
   "borderTopWidth",
   "borderRightWidth",
   "borderBottomWidth",
@@ -21,103 +10,140 @@ const properties = [
   "borderTopRightRadius",
   "borderBottomLeftRadius",
   "borderBottomRightRadius",
-  "gap",
 ];
-const parts = [
-  ".tile-image",
-  ".tile-copy",
-  ".tile-title",
-  ".tile-company",
-  ".tile-tags",
+const textProperties = [
+  "fontFamily",
+  "fontSize",
+  "fontWeight",
+  "fontStyle",
+  "fontVariationSettings",
+  "letterSpacing",
+  "textTransform",
+  "color",
 ];
 const easing = "cubic-bezier(0.65, 0, 0.35, 1)";
+const computed = (element, properties) => {
+  const style = getComputedStyle(element);
+  return Object.fromEntries(properties.map((name) => [name, style[name]]));
+};
+const textBounds = (element) => {
+  const range = document.createRange();
+  range.selectNodeContents(element);
+  return range.getBoundingClientRect();
+};
 
 export function intersectsViewport(element) {
   if (!element) return false;
-  const rect = element.getBoundingClientRect();
+  const r = element.getBoundingClientRect();
   return (
-    rect.width > 0 &&
-    rect.height > 0 &&
-    rect.bottom > 61 &&
-    rect.top < window.innerHeight &&
-    rect.right > 0 &&
-    rect.left < window.innerWidth
+    r.width > 0 &&
+    r.height > 0 &&
+    r.bottom > 61 &&
+    r.top < innerHeight &&
+    r.right > 0 &&
+    r.left < innerWidth
   );
 }
 
-function styles(element) {
-  const computed = getComputedStyle(element);
-  return Object.fromEntries(properties.map((name) => [name, computed[name]]));
-}
-
 export function animateTile({ from, to, host, duration = 800, onFinish }) {
-  const start = from.getBoundingClientRect();
-  const end = to.getBoundingClientRect();
+  const start = from.getBoundingClientRect(),
+    end = to.getBoundingClientRect();
+  const startBox = computed(from, boxProperties),
+    endBox = computed(to, boxProperties);
   const ghost = from.cloneNode(true);
   ghost.className = from.classList[0];
   ghost.removeAttribute("id");
   ghost.setAttribute("aria-hidden", "true");
   ghost.querySelectorAll("[id]").forEach((e) => e.removeAttribute("id"));
-  const rootStart = styles(from),
-    rootEnd = styles(to);
-  const computed = getComputedStyle(from);
-  Object.assign(ghost.style, rootStart, {
+  ghost.querySelector(".tile-copy").remove();
+  const style = getComputedStyle(from);
+  Object.assign(ghost.style, startBox, {
     position: "fixed",
     left: `${start.left}px`,
     top: `${start.top}px`,
     width: `${start.width}px`,
     height: `${start.height}px`,
     margin: "0",
-    background: "white",
+    background: style.backgroundColor,
     boxSizing: "border-box",
     overflow: "hidden",
-    fontFamily: computed.fontFamily,
     borderStyle: "solid",
-    borderColor: computed.borderColor,
+    borderColor: style.borderColor,
     transform: "none",
     containerType: "normal",
-    zIndex: "30",
     pointerEvents: "none",
   });
-  // The clone has no Work container; resolve every width-based unit before moving it.
-  const snapshots = parts.map((selector) => {
-    const a = from.querySelector(selector),
-      b = to.querySelector(selector),
-      clone = ghost.querySelector(selector);
-    return { selector, a, b, clone, start: styles(a), end: styles(b) };
+  const sourceImage = from.querySelector(".tile-image"),
+    targetImage = to.querySelector(".tile-image"),
+    image = ghost.querySelector(".tile-image");
+  Object.assign(image.style, {
+    height: `${sourceImage.getBoundingClientRect().height}px`,
+    aspectRatio: "auto",
+    flex: "none",
   });
-  for (const item of snapshots) {
-    if (item.selector === ".tile-copy") {
-      item.start.gap = item.start.gap === "normal" ? "0px" : item.start.gap;
-      item.end.gap = item.end.gap === "normal" ? "0px" : item.end.gap;
-      Object.assign(item.clone.style, {
-        display: "flex",
-        flexDirection: "column",
-      });
-    }
-    Object.assign(item.clone.style, item.start);
-    if (item.selector === ".tile-image") {
-      item.start.height = `${item.a.getBoundingClientRect().height}px`;
-      item.end.height = `${item.b.getBoundingClientRect().height}px`;
-      Object.assign(item.clone.style, {
-        height: item.start.height,
-        aspectRatio: "auto",
-        flex: "none",
-      });
-    }
-  }
-  ghost.querySelectorAll("img").forEach((image, index) => {
+  ghost.querySelectorAll("img").forEach((img, i) => {
     const original =
-      to.querySelectorAll("img")[index] || from.querySelectorAll("img")[index];
-    if (original?.currentSrc) {
-      image.removeAttribute("srcset");
-      image.removeAttribute("sizes");
-      image.src = original.currentSrc;
+      to.querySelectorAll("img")[i] || from.querySelectorAll("img")[i];
+    if (original.currentSrc) {
+      img.removeAttribute("srcset");
+      img.removeAttribute("sizes");
+      img.src = original.currentSrc;
     }
-    image.style.transition = "none";
-    image.style.transform = "none";
+    img.style.transition = "none";
+    img.style.transform = "none";
   });
-  host.replaceChildren(ghost);
+  const lines = [".tile-title", ".tile-company", ".tile-tags"].map(
+    (selector) => {
+      const a = from.querySelector(selector),
+        b = to.querySelector(selector),
+        source = textBounds(a),
+        target = textBounds(b);
+      const layer = document.createElement("div"),
+        label = document.createElement("span");
+      layer.dataset.transitionText = selector.slice(1);
+      layer.setAttribute("aria-hidden", "true");
+      Object.assign(layer.style, {
+        position: "fixed",
+        left: `${source.left}px`,
+        top: `${source.top}px`,
+        width: `${source.width}px`,
+        height: `${source.height}px`,
+        transformOrigin: "0 0",
+        pointerEvents: "none",
+        whiteSpace: "nowrap",
+        overflow: "visible",
+      });
+      label.textContent = a.textContent;
+      Object.assign(label.style, computed(a, textProperties), {
+        display: "inline-block",
+        lineHeight: "normal",
+        whiteSpace: "nowrap",
+        margin: "0",
+        padding: "0",
+        position: "relative",
+      });
+      layer.append(label);
+      return {
+        layer,
+        label,
+        source,
+        target,
+        scaleY:
+          parseFloat(getComputedStyle(b).fontSize) /
+          parseFloat(getComputedStyle(a).fontSize),
+      };
+    },
+  );
+  host.replaceChildren(ghost, ...lines.map((line) => line.layer));
+  // Align the fixed font's actual glyph box, rather than its line-height box.
+  for (const line of lines) {
+    const r = textBounds(line.label),
+      box = line.layer.getBoundingClientRect();
+    Object.assign(line.label.style, {
+      left: `${box.left - r.left}px`,
+      top: `${box.top - r.top}px`,
+    });
+  }
   from.style.visibility = "hidden";
   to.style.visibility = "hidden";
   const options = { duration, easing, fill: "both" };
@@ -125,14 +151,14 @@ export function animateTile({ from, to, host, duration = 800, onFinish }) {
     ghost.animate(
       [
         {
-          ...rootStart,
+          ...startBox,
           left: `${start.left}px`,
           top: `${start.top}px`,
           width: `${start.width}px`,
           height: `${start.height}px`,
         },
         {
-          ...rootEnd,
+          ...endBox,
           left: `${end.left}px`,
           top: `${end.top}px`,
           width: `${end.width}px`,
@@ -141,24 +167,45 @@ export function animateTile({ from, to, host, duration = 800, onFinish }) {
       ],
       options,
     ),
+    image.animate(
+      [
+        { height: `${sourceImage.getBoundingClientRect().height}px` },
+        { height: `${targetImage.getBoundingClientRect().height}px` },
+      ],
+      options,
+    ),
   ];
-  for (const item of snapshots)
-    animations.push(item.clone.animate([item.start, item.end], options));
+  for (const { layer, source, target, scaleY } of lines) {
+    animations.push(
+      layer.animate(
+        [
+          {
+            left: `${source.left}px`,
+            top: `${source.top}px`,
+            transform: "scale(1,1)",
+          },
+          {
+            left: `${target.left}px`,
+            top: `${target.top}px`,
+            transform: `scale(${target.width / source.width},${scaleY})`,
+          },
+        ],
+        options,
+      ),
+    );
+  }
   let finished = false;
   const finish = () => {
     if (finished) return;
     finished = true;
     from.style.visibility = "";
     to.style.visibility = "";
-    ghost.remove();
+    host.replaceChildren();
     onFinish();
   };
-  Promise.all(animations.map((animation) => animation.finished)).then(
-    finish,
-    finish,
-  );
+  Promise.all(animations.map((a) => a.finished)).then(finish, finish);
   return () => {
-    animations.forEach((animation) => animation.cancel());
+    animations.forEach((a) => a.cancel());
     finish();
   };
 }

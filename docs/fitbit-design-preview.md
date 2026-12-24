@@ -43,3 +43,20 @@ the latest request, and resizing safely settles the active transition.
 
 Before a production release, resolve the dependency security advisory reported by
 Next.js 16.4.3 during local verification. This preview does not change dependencies.
+
+## Mobile refinement pass
+
+The tile's three text lines now scale as fixed-font layers, avoiding per-frame
+font reflow and clipping. Offscreen navigation uses a 600 ms crossfade. Expanding
+text follows its lower edge only when needed to keep the new content visible.
+Footer labels use symmetric padding and a 20 px line height; visual controls
+retain their design while gaining larger tap areas and bottom safe-area spacing.
+
+Light and Dark follow the device color-scheme setting, using the approved Figma
+Website Theme variables and the existing light/dark logo assets. Photos are not
+inverted. Reduced-motion preferences still bypass navigation motion.
+
+Image context menus, dragging, and iOS touch callouts are discouraged only within
+the preview's media regions. This is a convenience deterrent, not copy protection:
+image URLs, browser tools, screenshots, and device-specific behavior remain outside
+what a website can prevent. Normal text selection and touch gallery gestures remain.

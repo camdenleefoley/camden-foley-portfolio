@@ -9,6 +9,7 @@ import RichText from "@/app/_components/rich-text";
 import ProjectMedia from "@/app/_components/project-media";
 import styles from "./preview.module.css";
 import { animateTile, intersectsViewport } from "./tile-transition";
+import { revealPanelBottom } from "./reveal-panel";
 
 const EASE = [0.65, 0, 0.35, 1];
 const text = (doc) =>
@@ -27,7 +28,7 @@ function Copy({ document }) {
 function Artwork({ project, expanded = false }) {
   return (
     <>
-      <div className={`${styles.hero} tile-image`}>
+      <div data-protected-media className={`${styles.hero} tile-image`}>
         <Image
           src={project.heroImage.url}
           width={project.heroImage.width}
@@ -39,6 +40,7 @@ function Artwork({ project, expanded = false }) {
               : "(min-width: 1280px) 14vw, (min-width: 768px) 24vw, 50vw"
           }
           priority={expanded}
+          draggable={false}
         />
       </div>
       <div className={`${styles.tileText} tile-copy`}>
@@ -60,6 +62,8 @@ function Artwork({ project, expanded = false }) {
 
 function Overview({ project, reduced }) {
   const [active, setActive] = useState("intro");
+  const panels = useRef({});
+  const reveal = useRef(null);
   const prefix = useId();
   return (
     <div className={styles.overview}>
@@ -70,13 +74,22 @@ function Overview({ project, reduced }) {
       ].map(([id, title, doc]) => {
         const open = active === id;
         return (
-          <div className={styles.overviewItem} key={id}>
+          <div
+            className={styles.overviewItem}
+            key={id}
+            ref={(element) => {
+              panels.current[id] = element;
+            }}
+          >
             <h2>
               <button
                 id={`${prefix}-${id}-heading`}
                 aria-expanded={open}
                 aria-controls={`${prefix}-${id}`}
-                onClick={() => setActive(open ? null : id)}
+                onClick={() => {
+                  reveal.current = open ? null : id;
+                  setActive(open ? null : id);
+                }}
               >
                 {title}
                 <span className={styles.sign} aria-hidden="true">
@@ -98,6 +111,16 @@ function Overview({ project, reduced }) {
               role="region"
               aria-labelledby={`${prefix}-${id}-heading`}
               inert={!open}
+              onUpdate={() => {
+                if (reveal.current === id)
+                  revealPanelBottom(panels.current[id]);
+              }}
+              onAnimationComplete={() => {
+                if (reveal.current === id) {
+                  revealPanelBottom(panels.current[id]);
+                  reveal.current = null;
+                }
+              }}
               initial={false}
               animate={{ height: open ? "auto" : 0, opacity: open ? 1 : 0 }}
               transition={{ duration: reduced ? 0 : 0.65, ease: EASE }}
@@ -119,21 +142,25 @@ function Gallery({ section, reduced }) {
   const [active, setActive] = useState(0);
   const touch = useRef(null);
   const gallery = useRef(null);
+  const panel = useRef(null);
+  const reveal = useRef(false);
   const prefix = useId();
   const items = section.projectSectionImagesCollection.items.filter(Boolean);
   const desktop = section.reverseDesktopImages ? [...items].reverse() : items;
   const change = (direction) => {
     const next = (active + direction + items.length) % items.length;
+    reveal.current = next !== 0;
     setActive(next);
     setExpanded(next !== 0);
   };
   const toggle = () => {
+    reveal.current = !expanded;
     setExpanded((v) => !v);
     setActive(expanded ? 0 : 1);
   };
   return (
     <section className={styles.section} aria-label={text(section.title.json)}>
-      <div className={styles.desktopImages}>
+      <div data-protected-media className={styles.desktopImages}>
         {desktop.map((item) => (
           <div
             key={item.sys.id}
@@ -157,6 +184,7 @@ function Gallery({ section, reduced }) {
       </div>
       <div
         ref={gallery}
+        data-protected-media
         className={`${styles.mobileGallery} ${expanded ? styles.mobileGalleryExpanded : ""}`}
         role="group"
         aria-roledescription="carousel"
@@ -230,7 +258,7 @@ function Gallery({ section, reduced }) {
           Image {active + 1} of {items.length}
         </span>
       </div>
-      <div className={styles.descriptionPanel}>
+      <div ref={panel} className={styles.descriptionPanel}>
         <h2>
           <button
             className={styles.sectionHeading}
@@ -259,6 +287,15 @@ function Gallery({ section, reduced }) {
         <motion.div
           id={`${prefix}-description`}
           inert={!expanded}
+          onUpdate={() => {
+            if (reveal.current) revealPanelBottom(panel.current);
+          }}
+          onAnimationComplete={() => {
+            if (reveal.current) {
+              revealPanelBottom(panel.current);
+              reveal.current = false;
+            }
+          }}
           initial={false}
           animate={{ height: expanded ? "auto" : 0, opacity: expanded ? 1 : 0 }}
           transition={{ duration: reduced ? 0 : 0.3, ease: "easeInOut" }}
@@ -366,12 +403,26 @@ export default function FitbitPreview({
     } else if (!reduced) {
       // Figma uses a dissolve when the returning mobile tile is off screen.
       const target = next ? projectScroll.current : grid.current;
-      const animation = target.animate([{ opacity: 0 }, { opacity: 1 }], {
-        duration: 200,
-        easing: "ease-in-out",
-      });
-      animation.finished.then(finish, finish);
-      cancel.current = () => animation.cancel();
+      const source = next ? grid.current : projectScroll.current;
+      source.style.visibility = "visible";
+      const options = { duration: 600, easing: "ease-in-out", fill: "both" };
+      const animations = [
+        target.animate([{ opacity: 0 }, { opacity: 1 }], options),
+        source.animate([{ opacity: 1 }, { opacity: 0 }], options),
+      ];
+      let settled = false;
+      const settle = () => {
+        if (settled) return;
+        settled = true;
+        source.style.visibility = "";
+        animations.forEach((animation) => animation.cancel());
+        finish();
+      };
+      Promise.all(animations.map((animation) => animation.finished)).then(
+        settle,
+        settle,
+      );
+      cancel.current = settle;
     } else finish();
   }
 
@@ -401,7 +452,25 @@ export default function FitbitPreview({
   }, []);
 
   return (
-    <div className={styles.preview} data-ready={ready} aria-busy={busy}>
+    <div
+      className={styles.preview}
+      data-ready={ready}
+      aria-busy={busy}
+      onContextMenu={(event) => {
+        if (
+          event.target instanceof Element &&
+          event.target.closest("img,video,[data-protected-media]")
+        )
+          event.preventDefault();
+      }}
+      onDragStartCapture={(event) => {
+        if (
+          event.target instanceof Element &&
+          event.target.closest("img,video,[data-protected-media]")
+        )
+          event.preventDefault();
+      }}
+    >
       <a
         className={styles.skipLink}
         href={open ? "#fitbit-content" : "#preview-work"}
@@ -415,11 +484,21 @@ export default function FitbitPreview({
           aria-label="Back to Work"
         >
           <Image
+            className={styles.lightLogo}
             src="/design-preview/logo.jpg"
             width={45}
             height={45}
             alt="Camden Foley Design"
             priority
+          />
+          <Image
+            className={styles.darkLogo}
+            src="/design-preview/logo-dark.jpg"
+            width={45}
+            height={45}
+            alt="Camden Foley Design"
+            priority
+            draggable={false}
           />
         </button>
         <nav aria-label="Main navigation">

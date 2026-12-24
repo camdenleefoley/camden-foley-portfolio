@@ -1,8 +1,13 @@
 .preview {
+  --surface: #ffffff;
+  --ink: #000000;
+  --divider: #000000;
+  --support: #8c8c8c;
+  color-scheme: light;
   --border: #b4b4b4;
   --detail: #8c8c8c;
-  background: #fff;
-  color: #000;
+  background: var(--surface);
+  color: var(--ink);
   font-size: 14px;
   line-height: 20px;
   height: 100dvh;
@@ -18,7 +23,7 @@
 .preview button:focus-visible,
 .preview a:focus-visible,
 .mobileGallery:focus-visible {
-  outline: 2px solid #000;
+  outline: 2px solid var(--divider);
   outline-offset: 4px;
 }
 .preview :where(p, h1, h2) {
@@ -26,14 +31,14 @@
 }
 .header {
   height: 60px;
-  border-bottom: 1px solid #000;
+  border-bottom: 1px solid var(--divider);
   display: flex;
   align-items: center;
   justify-content: space-between;
   position: fixed;
   inset: 0 0 auto;
   z-index: 40;
-  background: white;
+  background: var(--surface);
 }
 .logo {
   height: 60px;
@@ -67,7 +72,7 @@
   inset: 60px 0 0;
   overflow: auto;
   overscroll-behavior: contain;
-  background: #fff;
+  background: var(--surface);
   scrollbar-gutter: stable;
 }
 .workScroll {
@@ -113,7 +118,7 @@
 .artwork {
   border: 1px solid var(--border);
   overflow: hidden;
-  background: #fff;
+  background: var(--surface);
   border-radius: 16px;
   width: 100%;
   position: relative;
@@ -137,7 +142,7 @@
   transform: scale(1.01);
 }
 .workTile:hover .artwork {
-  border-color: #000;
+  border-color: var(--ink);
 }
 .tileText {
   padding: 9px 9px 12px;
@@ -232,7 +237,7 @@
   border-top: 0;
   border-radius: 0 0 25px 25px;
   overflow: hidden;
-  background: #fff;
+  background: var(--surface);
 }
 .overviewItem {
   border-top: 1px solid var(--border);
@@ -356,7 +361,7 @@
   left: 10px;
   z-index: 100;
   transform: translateY(-110%);
-  background: white;
+  background: var(--surface);
   padding: 10px;
 }
 .skipLink:focus {
@@ -471,7 +476,7 @@
     height: 44px;
     width: 32px;
     opacity: 0;
-    background: #ffffffdd;
+    background: color-mix(in srgb, var(--surface) 87%, transparent);
     border-radius: 20px;
     font-size: 24px;
   }
@@ -653,8 +658,8 @@
   inset: auto 0 0;
   z-index: 5;
   height: 60px;
-  background: white;
-  border-top: 1px solid black;
+  background: var(--surface);
+  border-top: 1px solid var(--divider);
   padding: 0 20px;
   margin: 0;
   display: flex;
@@ -671,17 +676,17 @@
   font-size: 16px;
   line-height: 14px;
   padding: 5px 12px 9px;
-  border: 1px solid black;
+  border: 1px solid var(--divider);
   border-radius: 25px;
 }
 .workFooter a:hover {
-  background: black;
-  color: white;
+  background: var(--ink);
+  color: var(--surface);
 }
 .workFooter span {
   font-size: 8px;
   line-height: 12px;
-  color: black;
+  color: var(--ink);
 }
 .transitionHost {
   position: fixed;
@@ -780,5 +785,85 @@
 @media (max-width: 599px) {
   .grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Discourage casual saving without blocking swipe gestures or text selection. */
+.preview img,
+.preview video,
+.preview [data-protected-media] {
+  -webkit-touch-callout: none;
+  -webkit-user-drag: none;
+}
+.preview img,
+.preview video {
+  user-select: none;
+  -webkit-user-select: none;
+}
+/* Symmetric padding and a natural line-height optically center the pill labels. */
+.workFooter a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 30px;
+  line-height: 20px;
+  padding: 4px 12px;
+}
+
+/* Approved Figma Website Theme, following the device appearance setting. */
+@media (prefers-color-scheme: dark) {
+  .preview {
+    --surface: #000000;
+    --ink: #ffffff;
+    --divider: #b4b4b4;
+    --border: #8c8c8c;
+    --detail: #b4b4b4;
+    --support: #dcdcdc;
+    color-scheme: dark;
+  }
+  .sign img {
+    filter: invert(1);
+  }
+  :global(html):has(.preview),
+  :global(body):has(.preview) {
+    background: #000000;
+    color-scheme: dark;
+  }
+}
+.logo img {
+  grid-area: 1/1;
+}
+.darkLogo {
+  display: none;
+}
+@media (prefers-color-scheme: dark) {
+  .lightLogo {
+    display: none;
+  }
+  .darkLogo {
+    display: block;
+  }
+}
+/* Keep small visual controls comfortable to tap and clear of the home indicator. */
+.workFooter a {
+  position: relative;
+}
+.workFooter a::after {
+  content: "";
+  position: absolute;
+  inset: -7px -4px;
+}
+.previousImage::after,
+.nextImage::after {
+  content: "";
+  position: absolute;
+  inset: 0 -6px;
+}
+@media (max-width: 1023px) {
+  .workFooter {
+    padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  }
+  .projectLayout {
+    padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px));
   }
 }
