@@ -4,7 +4,8 @@ import { useLayoutEffect, useRef, useState, useId } from "react";
 import { flushSync } from "react-dom";
 import { motion, useReducedMotion } from "framer-motion";
 import Image from "next/image";
-import Link from "next/link";
+import Artwork from "./artwork";
+import { InfoPage, CollectionsPage } from "./supporting-pages";
 import RichText from "@/app/_components/rich-text";
 import ProjectMedia from "@/app/_components/project-media";
 import styles from "./preview.module.css";
@@ -16,48 +17,12 @@ const text = (doc) =>
   doc?.content
     ?.map((n) => n.content?.map((t) => t.value || "").join("") || "")
     .join("\n") || "";
-const year = (date) => date?.slice(0, 4);
 const richClasses = { paragraph: styles.paragraph, bold: styles.bold };
 
 function Copy({ document }) {
   return document?.json ? (
     <RichText document={document.json} classNames={richClasses} />
   ) : null;
-}
-
-function Artwork({ project, expanded = false }) {
-  return (
-    <>
-      <div data-protected-media className={`${styles.hero} tile-image`}>
-        <Image
-          src={project.heroImage.url}
-          width={project.heroImage.width}
-          height={project.heroImage.height}
-          alt={project.heroImage.description || `${project.name} project`}
-          sizes={
-            expanded
-              ? "(min-width: 1024px) 22vw, 100vw"
-              : "(min-width: 1280px) 14vw, (min-width: 768px) 24vw, 50vw"
-          }
-          priority={expanded}
-          draggable={false}
-        />
-      </div>
-      <div className={`${styles.tileText} tile-copy`}>
-        {expanded ? (
-          <h1 className="tile-title" tabIndex={-1} data-preview-title>
-            {project.name}
-          </h1>
-        ) : (
-          <h2 className="tile-title">{project.name}</h2>
-        )}
-        <p className={`${styles.company} tile-company`}>
-          {project.company || `${project.client} | ${year(project.date)}`}
-        </p>
-        <p className={`${styles.tags} tile-tags`}>{project.tags}</p>
-      </div>
-    </>
-  );
 }
 
 function Overview({ project, reduced }) {
@@ -108,16 +73,16 @@ function Overview({ project, reduced }) {
             </h2>
             <motion.div
               id={`${prefix}-${id}`}
+              data-expanding-copy
               role="region"
               aria-labelledby={`${prefix}-${id}-heading`}
               inert={!open}
-              onUpdate={() => {
+              onAnimationStart={() => {
                 if (reveal.current === id)
-                  revealPanelBottom(panels.current[id]);
+                  revealPanelBottom(panels.current[id], { reduced });
               }}
               onAnimationComplete={() => {
                 if (reveal.current === id) {
-                  revealPanelBottom(panels.current[id]);
                   reveal.current = null;
                 }
               }}
@@ -137,7 +102,7 @@ function Overview({ project, reduced }) {
   );
 }
 
-function Gallery({ section, reduced }) {
+function Gallery({ section, reduced, last = false }) {
   const [expanded, setExpanded] = useState(false);
   const [active, setActive] = useState(0);
   const touch = useRef(null);
@@ -287,18 +252,19 @@ function Gallery({ section, reduced }) {
         <motion.div
           id={`${prefix}-description`}
           inert={!expanded}
-          onUpdate={() => {
-            if (reveal.current) revealPanelBottom(panel.current);
+          data-expanding-copy
+          onAnimationStart={() => {
+            if (reveal.current)
+              revealPanelBottom(panel.current, { reduced, closing: last });
           }}
           onAnimationComplete={() => {
             if (reveal.current) {
-              revealPanelBottom(panel.current);
               reveal.current = false;
             }
           }}
           initial={false}
           animate={{ height: expanded ? "auto" : 0, opacity: expanded ? 1 : 0 }}
-          transition={{ duration: reduced ? 0 : 0.3, ease: "easeInOut" }}
+          transition={{ duration: reduced ? 0 : 0.65, ease: EASE }}
           className={styles.collapse}
         >
           <div className={styles.descriptionCopy}>
@@ -315,8 +281,13 @@ export default function FitbitPreview({
   projects,
   sections,
   footerLinks,
+  info,
 }) {
   const [open, setOpen] = useState(false);
+  const [supportPage, setSupportPage] = useState(null);
+  const support = useRef(null);
+  const supportScroll = useRef(null);
+  const supportNavigate = useRef(null);
   const [ready, setReady] = useState(false);
   const [busy, setBusy] = useState(false);
   const grid = useRef(null);
@@ -334,6 +305,15 @@ export default function FitbitPreview({
   const reduced = useReducedMotion();
 
   function navigate(next, writeHistory = true) {
+    if (support.current) {
+      support.current = null;
+      flushSync(() => setSupportPage(null));
+      if (!next) {
+        if (writeHistory) history.pushState(null, "", "#work");
+        grid.current?.querySelector("h1")?.focus({ preventScroll: true });
+        return;
+      }
+    }
     if (running.current) {
       queued.current = { next, writeHistory };
       return;
@@ -426,8 +406,26 @@ export default function FitbitPreview({
     } else finish();
   }
 
+  function showSupport(next, writeHistory = true) {
+    queued.current = null;
+    cancel.current?.();
+    view.current = false;
+    support.current = next;
+    flushSync(() => {
+      setOpen(false);
+      setBusy(false);
+      setSupportPage(next);
+    });
+    if (writeHistory) history.pushState(null, "", `#${next}`);
+    supportScroll.current.scrollTop = 0;
+    supportScroll.current
+      .querySelector("[data-support-title]")
+      ?.focus({ preventScroll: true });
+  }
+
   useLayoutEffect(() => {
     navigateRef.current = navigate;
+    supportNavigate.current = showSupport;
   });
   useLayoutEffect(() => {
     mounted.current = true;
@@ -436,9 +434,17 @@ export default function FitbitPreview({
     // Read the browser-only hash before paint to avoid flashing the wrong view.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setOpen(initial);
+    const initialSupport = ["#info", "#collections"].includes(location.hash)
+      ? location.hash.slice(1)
+      : null;
+    support.current = initialSupport;
+    setSupportPage(initialSupport);
     setReady(true);
     if (!location.hash) history.replaceState(null, "", "#work");
-    const pop = () => navigateRef.current(location.hash === "#fitbit", false);
+    const pop = () =>
+      ["#info", "#collections"].includes(location.hash)
+        ? supportNavigate.current(location.hash.slice(1), false)
+        : navigateRef.current(location.hash === "#fitbit", false);
     const resized = () => cancel.current?.();
     window.addEventListener("popstate", pop);
     window.addEventListener("resize", resized);
@@ -473,7 +479,13 @@ export default function FitbitPreview({
     >
       <a
         className={styles.skipLink}
-        href={open ? "#fitbit-content" : "#preview-work"}
+        href={
+          supportPage
+            ? "#preview-support"
+            : open
+              ? "#fitbit-content"
+              : "#preview-work"
+        }
       >
         Skip to content
       </a>
@@ -502,19 +514,27 @@ export default function FitbitPreview({
           />
         </button>
         <nav aria-label="Main navigation">
-          <button aria-current="page" onClick={() => navigate(false)}>
+          <button
+            aria-current={!supportPage ? "page" : undefined}
+            onClick={() => navigate(false)}
+          >
             WORK
           </button>
-          <Link href="/info">INFO</Link>
+          <button
+            aria-current={supportPage === "info" ? "page" : undefined}
+            onClick={() => showSupport("info")}
+          >
+            INFO
+          </button>
         </nav>
       </header>
       <div
         ref={grid}
         id="preview-work"
         className={styles.workScroll}
-        data-active={!open}
-        inert={open}
-        aria-hidden={open}
+        data-active={!open && !supportPage}
+        inert={open || !!supportPage}
+        aria-hidden={open || !!supportPage}
       >
         <div className={styles.workIntro}>
           <h1>Portfolio</h1>
@@ -588,9 +608,9 @@ export default function FitbitPreview({
         id="fitbit-content"
         ref={projectScroll}
         className={styles.projectScroll}
-        data-active={open}
-        inert={!open}
-        aria-hidden={!open}
+        data-active={open && !supportPage}
+        inert={!open || !!supportPage}
+        aria-hidden={!open || !!supportPage}
         aria-label="Fitness Trackers project"
       >
         <div className={styles.projectLayout}>
@@ -606,18 +626,42 @@ export default function FitbitPreview({
             </div>
           </aside>
           <div data-project-body className={styles.projectBody}>
-            {sections.map((section) => (
+            {sections.map((section, index) => (
               <Gallery
                 key={section.sys.id}
                 section={section}
+                last={index === sections.length - 1}
                 reduced={reduced}
               />
             ))}
-            <div className={styles.closing}>
+            <div data-project-closing className={styles.closing}>
               <Copy document={project.closing} />
             </div>
           </div>
         </div>
+      </main>
+      <main
+        id="preview-support"
+        ref={supportScroll}
+        className={styles.supportScroll}
+        data-active={!!supportPage}
+        inert={!supportPage}
+        aria-hidden={!supportPage}
+        aria-label={
+          supportPage === "collections" ? "Amazon collection" : "About Camden"
+        }
+      >
+        {supportPage === "info" ? (
+          <InfoPage info={info} footerLinks={footerLinks} />
+        ) : null}
+        {supportPage === "collections" ? (
+          <CollectionsPage
+            projects={projects}
+            footerLinks={footerLinks}
+            reduced={reduced}
+            onFitbit={() => navigate(true)}
+          />
+        ) : null}
       </main>
       <div
         ref={transitionHost}

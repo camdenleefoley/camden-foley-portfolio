@@ -10,7 +10,10 @@ The Work grid reads all 29 draft thumbnail summaries in Figma order, including
 the six Amazon placeholders. Exact tile labels and proportional type/layout come
 from the approved Work design. No password values or other draft project bodies
 are passed to the browser. Only Fitbit has the new project-page design; other
-project links and Info still lead to their existing pages.
+project links still lead to their existing pages. INFO opens the redesigned Info
+screen within the preview. The curated Amazon collection is available at
+`/design-preview/fitbit#collections`; it does not add a navigation item to Figma's
+two-item header.
 
 ## Review
 
@@ -60,3 +63,23 @@ Image context menus, dragging, and iOS touch callouts are discouraged only withi
 the preview's media regions. This is a convenience deterrent, not copy protection:
 image URLs, browser tools, screenshots, and device-specific behavior remain outside
 what a website can prevent. Normal text selection and touch gallery gestures remain.
+
+## Info, Collections, and second mobile pass
+
+Info uses the existing New Contentful draft text and highlights, arranged to match
+Figma desktop `3521:11256` and mobile `3521:12351`. The default portrait was verified
+byte-for-byte against Figma and reuses its existing Contentful asset; the exact
+hover asset is stored locally. The current Contentful count of 12 patents is
+retained; Figma's older copy says 9. No content is published by this preview.
+
+Collections matches `3521:11117` / `3521:12127`: Amazon introduction, Future
+Refrigeration, Gateway Routers, Seiren Microphones, and Immersive Spaces. It uses
+the existing thumbnail data and a local Figma Amazon icon. “View full portfolio”
+reveals the complete Work grid below the selection and scrolls to it. This is a
+design preview, not a change to existing collection records or live URLs.
+
+Gallery arrows now have transparent backgrounds. Description expansion lasts
+650 ms and the viewport eases toward its final geometry over 700 ms. The final
+gallery also includes the closing slogan in that geometry. User touch, pointer,
+keyboard, or wheel input cancels the automatic scroll; reduced motion bypasses it.
+Work, Info, Collections, and Fitbit hash navigation supports browser Back/Forward.

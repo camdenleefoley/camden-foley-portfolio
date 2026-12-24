@@ -10,7 +10,7 @@ const instrument = Instrument_Sans({
 });
 export const dynamic = "force-dynamic";
 export const metadata = {
-  title: "Fitbit design preview",
+  title: "Portfolio design preview",
   robots: { index: false, follow: false },
 };
 

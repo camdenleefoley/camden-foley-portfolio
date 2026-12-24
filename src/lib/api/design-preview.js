@@ -5,18 +5,20 @@ import {
 } from "@/lib/utils/contentful";
 import { getProject } from "@/lib/api/projects";
 import { getSite } from "@/lib/api/site";
+import { getPage } from "@/lib/api/pages";
 import workDesign from "@/lib/work-design.json";
 
 // Only the isolated design-review route reads drafts. The live routes keep using
 // the Delivery API and the existing password/session checks.
 export async function getFitbitPreview() {
-  const [project, workResponse, site] = await Promise.all([
+  const [project, workResponse, site, infoPage] = await Promise.all([
     getProject("ndd-x-fitbit_fitness-trackers", true),
     fetchGraphQL(
       `query { projectCollection(preview: true, limit: 100) { items { sys { id } name mobileName slug date client tags locked heroImage { url width height description } } } }`,
       true,
     ),
     getSite(process.env.SITE_ID),
+    getPage("info", true),
   ]);
   if (!project || project.locked)
     throw new Error("Public Fitbit draft unavailable");
@@ -52,6 +54,7 @@ export async function getFitbitPreview() {
     };
   });
   return {
+    info: infoPage?.sectionsCollection?.items?.[0],
     project: {
       sys: project.sys,
       name: project.name,
