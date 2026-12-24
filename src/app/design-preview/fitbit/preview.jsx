@@ -335,7 +335,7 @@ export default function FitbitPreview({ project, projects, sections }) {
             aria-label="Back to Work"
           >
             <Image
-              src="/design-preview/logo.png"
+              src="/design-preview/logo.jpg"
               width={45}
               height={45}
               alt="Camden Foley Design"
