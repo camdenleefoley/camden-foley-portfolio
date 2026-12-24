@@ -552,3 +552,14 @@
 .projectArtwork h1:focus {
   outline: none;
 }
+
+/* Images do not set the row height: preserve Figma’s 1294 × 523 gallery geometry. */
+.desktopImages > div {
+  position: relative;
+  min-height: 0;
+}
+.desktopImages img,
+.desktopImages video {
+  position: absolute;
+  inset: 0;
+}
