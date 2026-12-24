@@ -1,0 +1,292 @@
+[
+  {
+    "figmaId": "3521:10970",
+    "source": "2026: Amazon - VISTA Smart Sort",
+    "name": "VISTA Smart Sort",
+    "company": "Amazon | 2026",
+    "tags": "Product in development",
+    "slug": "/amazon_vista-smart-sort",
+    "order": 1,
+    "isPlaceholder": true
+  },
+  {
+    "figmaId": "3521:10971",
+    "source": "2026: Amazon - VAPR Smart Sort",
+    "name": "VAPR Smart Sort",
+    "company": "Amazon | 2026",
+    "tags": "Product in development",
+    "slug": "/amazon_vapr-smart-sort",
+    "order": 2,
+    "isPlaceholder": true
+  },
+  {
+    "figmaId": "3521:10972",
+    "source": "2026: Amazon - Returns Kiosk",
+    "name": "Returns Kiosk",
+    "company": "Amazon | 2026",
+    "tags": "Product in development",
+    "slug": "/amazon_returns-kiosk",
+    "order": 3,
+    "isPlaceholder": true
+  },
+  {
+    "figmaId": "3521:10973",
+    "source": "2026: Amazon - Delivery Van 2.0",
+    "name": "Delivery Van 2.0",
+    "company": "Amazon | 2026",
+    "tags": "Product in development",
+    "slug": "/amazon_delivery-van-2-0",
+    "order": 4,
+    "isPlaceholder": true
+  },
+  {
+    "figmaId": "3521:10974",
+    "source": "2026: Amazon - Delivery Robot",
+    "name": "Delivery Robot",
+    "company": "Amazon | 2026",
+    "tags": "Product in development",
+    "slug": "/amazon_delivery-robot",
+    "order": 5,
+    "isPlaceholder": true
+  },
+  {
+    "figmaId": "3521:10975",
+    "source": "2026: Amazon - Pickup Lockers",
+    "name": "Pickup Lockers",
+    "company": "Amazon | 2026",
+    "tags": "Product in development",
+    "slug": "/amazon_pickup-lockers",
+    "order": 6,
+    "isPlaceholder": true
+  },
+  {
+    "figmaId": "3521:10976",
+    "source": "2025: Walmart - Better Carts & Basket",
+    "name": "Better Carts & Basket",
+    "company": "Walmart | 2025",
+    "tags": "Product in development",
+    "slug": "/walmart_better-carts-and-basket",
+    "order": 7,
+    "isPlaceholder": false
+  },
+  {
+    "figmaId": "3521:10978",
+    "source": "2025: Walmart - New Fuel & Charge",
+    "name": "New Fuel & Charge",
+    "company": "Walmart | 2025",
+    "tags": "Product in development",
+    "slug": "/walmart_new-fuel-and-charge",
+    "order": 8,
+    "isPlaceholder": false
+  },
+  {
+    "figmaId": "3521:10979",
+    "source": "2025: Walmart - Returns Reimagined",
+    "name": "Returns Reimagined",
+    "company": "Walmart | 2025",
+    "tags": "Product in development",
+    "slug": "/walmart_returns-reimagined",
+    "order": 9,
+    "isPlaceholder": false
+  },
+  {
+    "figmaId": "3521:10980",
+    "source": "2024: Walmart - Modern Staffed Lane",
+    "name": "Modern Staffed Lane",
+    "company": "Walmart | 2024",
+    "tags": "Pre-Launch | 10+ Store Pilot",
+    "slug": "/walmart_modern-staffed-lane",
+    "order": 10,
+    "isPlaceholder": false
+  },
+  {
+    "figmaId": "3521:10981",
+    "source": "2024: Walmart - AutoCare Evolution",
+    "name": "AutoCare Evolution",
+    "company": "Walmart | 2024",
+    "tags": "Pre-Launch | 10+ Store Pilot",
+    "slug": "/walmart_autocare-evolution",
+    "order": 11,
+    "isPlaceholder": false
+  },
+  {
+    "figmaId": "3521:10982",
+    "source": "2024: Walmart - Future Refrigeration",
+    "name": "Future Refrigeration",
+    "company": "Walmart | 2024",
+    "tags": "Pre-Launch | 1 Store Pilot",
+    "slug": "/walmart_future-refrigeration",
+    "order": 12,
+    "isPlaceholder": false
+  },
+  {
+    "figmaId": "3521:10983",
+    "source": "2023: Walmart - Rapid Self-Checkout",
+    "name": "Rapid Self-Checkout",
+    "company": "Walmart | 2023",
+    "tags": "Pre-Launch | 1 Store Pilot",
+    "slug": "/walmart_rapid-self-checkout",
+    "order": 13,
+    "isPlaceholder": false
+  },
+  {
+    "figmaId": "3521:10984",
+    "source": "2022: Session Goods - Modern Smokeware",
+    "name": "Smokeware Startup",
+    "company": "Session Goods | 2022",
+    "tags": "8 products | 3 awards | 9 patents",
+    "slug": "/session-goods_smokeware-startup",
+    "order": 14,
+    "isPlaceholder": false
+  },
+  {
+    "figmaId": "3521:10986",
+    "source": "2022: Razer - Barracuda Headset",
+    "name": "Barracuda Headsets",
+    "company": "Razer | 2022",
+    "tags": "Launched | 3 versions",
+    "slug": "/razer_barracuda-headset",
+    "order": 15,
+    "isPlaceholder": false
+  },
+  {
+    "figmaId": "3521:10987",
+    "source": "2022: Razer - Stream Controllers",
+    "name": "Stream Controllers",
+    "company": "Razer | 2022",
+    "tags": "Launched | 2 versions",
+    "slug": "/razer_stream-controllers",
+    "order": 16,
+    "isPlaceholder": false
+  },
+  {
+    "figmaId": "3521:10988",
+    "source": "2021: Razer - Leviathan Speakers",
+    "name": "Leviathan Speakers",
+    "company": "Razer | 2021",
+    "tags": "Launched | 3 versions | 12 awards",
+    "slug": "/razer_leviathan-speakers",
+    "order": 17,
+    "isPlaceholder": false
+  },
+  {
+    "figmaId": "3521:10989",
+    "source": "2021: Razer - Kiyo Cameras",
+    "name": "Kiyo Cameras",
+    "company": "Razer | 2021",
+    "tags": "Launched | 3 versions | 8 awards",
+    "slug": "/razer_kiyo-cameras",
+    "order": 18,
+    "isPlaceholder": false
+  },
+  {
+    "figmaId": "3521:10990",
+    "source": "2020: Razer - Hammerhead Buds",
+    "name": "Hammerhead Earbuds",
+    "company": "Razer | 2020",
+    "tags": "Launched | 3 versions",
+    "slug": "/razer_hammerhead-earbuds",
+    "order": 19,
+    "isPlaceholder": false
+  },
+  {
+    "figmaId": "3521:10991",
+    "source": "2020: Razer - Seiren Microphones",
+    "name": "Seiren Microphones",
+    "company": "Razer | 2020",
+    "tags": "Launched | 3 versions | 5 awards",
+    "slug": "/razer_seiren-microphones",
+    "order": 20,
+    "isPlaceholder": false
+  },
+  {
+    "figmaId": "3521:10992",
+    "source": "2020: Herschel - Heritage Luggage",
+    "name": "Heritage Luggage",
+    "company": "IDEO x Herschel | 2020",
+    "tags": "Launched | 4 versions | 1 award",
+    "slug": "/ideo-x-herschel_heritage-luggage",
+    "order": 21,
+    "isPlaceholder": false
+  },
+  {
+    "figmaId": "3521:10994",
+    "source": "2019: Verizon - Gateway Routers",
+    "name": "Gateway Routers",
+    "company": "IDEO x Verizon | 2019",
+    "tags": "Launched | 2 versions | 1 award",
+    "slug": "/ideo-x-verizon_gateway-routers",
+    "order": 22,
+    "isPlaceholder": false
+  },
+  {
+    "figmaId": "3521:10995",
+    "source": "2018: Marvin - Immersive Spaces",
+    "name": "Immersive Spaces",
+    "company": "IDEO x Marvin | 2018",
+    "tags": "Launched | 2 products | 11 awards",
+    "slug": "/ideo-x-marvin_immersive-spaces",
+    "order": 23,
+    "isPlaceholder": false
+  },
+  {
+    "figmaId": "3521:10996",
+    "source": "2017: Verb - Surgical Robot System",
+    "name": "Surgical Robot System",
+    "company": "IDEO x Verb | 2017",
+    "tags": "Acquired by Johnson & Johnson",
+    "slug": "/ideo-x-verb_surgical-robot-system",
+    "order": 24,
+    "isPlaceholder": false
+  },
+  {
+    "figmaId": "3521:10997",
+    "source": "2016: Willow - Wireless Breast Pump",
+    "name": "Wireless Breast Pump",
+    "company": "IDEO x Willow | 2016",
+    "tags": "Launched | 2 versions | 4 awards",
+    "slug": "/ideo-x-willow_wireless-breast-pump",
+    "order": 25,
+    "isPlaceholder": false
+  },
+  {
+    "figmaId": "3521:10998",
+    "source": "2015: Google - Paperlink Smart Pen",
+    "name": "Paperlink Smart Pen",
+    "company": "IDEO x Google | 2015",
+    "tags": "Canceled",
+    "slug": "/ideo-x-google_paperlink-smart-pen",
+    "order": 26,
+    "isPlaceholder": false
+  },
+  {
+    "figmaId": "3521:10999",
+    "source": "2014: Google - ARA Modular Phone",
+    "name": "ARA Modular Phone",
+    "company": "NDD x Google | 2014",
+    "tags": "Canceled",
+    "slug": "/ndd-x-google_ara-modular-smartphone",
+    "order": 27,
+    "isPlaceholder": false
+  },
+  {
+    "figmaId": "3521:11000",
+    "source": "2014: Sproutling - Smart Baby Monitor",
+    "name": "Smart Baby Monitor",
+    "company": "NDD x Sproutling | 2014",
+    "tags": "Acquired by Fisher-Price | 1 award",
+    "slug": "/ndd-x-sproutling_smart-baby-monitor",
+    "order": 28,
+    "isPlaceholder": false
+  },
+  {
+    "figmaId": "3521:11002",
+    "source": "2013: Fitbit - Fitness Trackers",
+    "name": "Fitness Trackers",
+    "company": "NDD x Fitbit | 2013",
+    "tags": "Launched | 3 versions",
+    "slug": "/ndd-x-fitbit_fitness-trackers",
+    "order": 29,
+    "isPlaceholder": false
+  }
+]

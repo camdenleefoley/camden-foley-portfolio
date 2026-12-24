@@ -3,14 +3,20 @@ import {
   extractEntries,
   getCollectionIds,
 } from "@/lib/utils/contentful";
-import { getProject, getAllProjects } from "@/lib/api/projects";
+import { getProject } from "@/lib/api/projects";
+import { getSite } from "@/lib/api/site";
+import workDesign from "@/lib/work-design.json";
 
 // Only the isolated design-review route reads drafts. The live routes keep using
 // the Delivery API and the existing password/session checks.
 export async function getFitbitPreview() {
-  const [project, projects] = await Promise.all([
+  const [project, workResponse, site] = await Promise.all([
     getProject("ndd-x-fitbit_fitness-trackers", true),
-    getAllProjects(100, false),
+    fetchGraphQL(
+      `query { projectCollection(preview: true, limit: 100) { items { sys { id } name mobileName slug date client tags locked heroImage { url width height description } } } }`,
+      true,
+    ),
+    getSite(process.env.SITE_ID),
   ]);
   if (!project || project.locked)
     throw new Error("Public Fitbit draft unavailable");
@@ -31,32 +37,20 @@ export async function getFitbitPreview() {
   const sections = extractEntries(response, "projectSectionCollection");
   if (!sections || sections.length !== ids.length)
     throw new Error("Fitbit sections unavailable");
-  // Never serialize the passwordsCollection returned by the existing API.
-  const cards = projects
-    .filter(Boolean)
-    .map(
-      ({
-        sys,
-        name,
-        mobileName,
-        slug,
-        date,
-        client,
-        tags,
-        locked,
-        heroImage,
-      }) => ({
-        sys,
-        name,
-        mobileName,
-        slug,
-        date,
-        client,
-        tags,
-        locked,
-        heroImage,
-      }),
-    );
+  // Only summary fields are requested; draft bodies and passwords are not exposed.
+  const projects = extractEntries(workResponse, "projectCollection") || [];
+  const cards = workDesign.map((design) => {
+    const card = projects.find((p) => p?.slug === design.slug);
+    if (!card?.heroImage) throw new Error("Work preview thumbnail unavailable");
+    return {
+      ...card,
+      name: design.name,
+      mobileName: design.name,
+      company: design.company,
+      tags: design.tags,
+      isPlaceholder: design.isPlaceholder,
+    };
+  });
   return {
     project: {
       sys: project.sys,
@@ -71,6 +65,10 @@ export async function getFitbitPreview() {
       closing: project.closing,
     },
     projects: cards,
+    footerLinks: site.footerLinksCollection.items.map((link) => ({
+      label: link.label,
+      href: link.to || link.asset?.url,
+    })),
     sections: ids.map((id) => sections.find((s) => s.sys.id === id)),
   };
 }

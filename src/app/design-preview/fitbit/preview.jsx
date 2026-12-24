@@ -1,17 +1,14 @@
 "use client";
 
-import { useEffect, useRef, useState, useId } from "react";
-import {
-  AnimatePresence,
-  LayoutGroup,
-  motion,
-  useReducedMotion,
-} from "framer-motion";
+import { useLayoutEffect, useRef, useState, useId } from "react";
+import { flushSync } from "react-dom";
+import { motion, useReducedMotion } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
 import RichText from "@/app/_components/rich-text";
 import ProjectMedia from "@/app/_components/project-media";
 import styles from "./preview.module.css";
+import { animateTile, intersectsViewport } from "./tile-transition";
 
 const EASE = [0.65, 0, 0.35, 1];
 const text = (doc) =>
@@ -30,7 +27,7 @@ function Copy({ document }) {
 function Artwork({ project, expanded = false }) {
   return (
     <>
-      <div className={styles.hero}>
+      <div className={`${styles.hero} tile-image`}>
         <Image
           src={project.heroImage.url}
           width={project.heroImage.width}
@@ -43,24 +40,19 @@ function Artwork({ project, expanded = false }) {
           }
           priority={expanded}
         />
-        {project.locked && (
-          <span className={styles.lock} aria-label="Password protected">
-            Locked
-          </span>
-        )}
       </div>
-      <div className={styles.tileText}>
+      <div className={`${styles.tileText} tile-copy`}>
         {expanded ? (
-          <h1 tabIndex={-1} data-preview-title>
+          <h1 className="tile-title" tabIndex={-1} data-preview-title>
             {project.name}
           </h1>
         ) : (
-          <h2>{project.mobileName || project.name}</h2>
+          <h2 className="tile-title">{project.name}</h2>
         )}
-        <p className={styles.company}>
-          {project.client} | {year(project.date)}
+        <p className={`${styles.company} tile-company`}>
+          {project.company || `${project.client} | ${year(project.date)}`}
         </p>
-        <p className={styles.tags}>{project.tags}</p>
+        <p className={`${styles.tags} tile-tags`}>{project.tags}</p>
       </div>
     </>
   );
@@ -281,178 +273,279 @@ function Gallery({ section, reduced }) {
   );
 }
 
-export default function FitbitPreview({ project, projects, sections }) {
-  const [open, setOpen] = useState(true);
-  const [animateTile, setAnimateTile] = useState(true);
+export default function FitbitPreview({
+  project,
+  projects,
+  sections,
+  footerLinks,
+}) {
+  const [open, setOpen] = useState(false);
+  const [ready, setReady] = useState(false);
+  const [busy, setBusy] = useState(false);
   const grid = useRef(null);
   const tile = useRef(null);
+  const workArtwork = useRef(null);
+  const projectArtwork = useRef(null);
   const projectScroll = useRef(null);
+  const transitionHost = useRef(null);
+  const view = useRef(false);
+  const running = useRef(false);
+  const queued = useRef(null);
+  const cancel = useRef(null);
+  const mounted = useRef(false);
+  const navigateRef = useRef(null);
   const reduced = useReducedMotion();
-  const duration = reduced ? 0 : 0.8;
-  const shared = animateTile ? "fitbit-preview-artwork" : undefined;
-  useEffect(() => {
-    const pop = () => {
-      setAnimateTile(false);
-      setOpen(location.hash !== "#work");
-    };
-    if (!location.hash) history.replaceState(null, "", "#fitbit");
-    else pop();
-    window.addEventListener("popstate", pop);
-    return () => window.removeEventListener("popstate", pop);
-  }, []);
-  useEffect(() => {
-    const timeout = setTimeout(() => {
-      if (open)
+
+  function navigate(next, writeHistory = true) {
+    if (running.current) {
+      queued.current = { next, writeHistory };
+      return;
+    }
+    if (next === view.current) return;
+    const source = next ? workArtwork.current : projectArtwork.current;
+    const destination = next ? projectArtwork.current : workArtwork.current;
+    if (next) projectScroll.current.scrollTop = 0;
+    const shouldExpand =
+      !reduced && intersectsViewport(source) && intersectsViewport(destination);
+    running.current = true;
+    view.current = next;
+    flushSync(() => {
+      setOpen(next);
+      setBusy(true);
+    });
+    if (writeHistory) history.pushState(null, "", next ? "#fitbit" : "#work");
+    const finish = () => {
+      cancel.current = null;
+      running.current = false;
+      if (!mounted.current) return;
+      setBusy(false);
+      const pending = queued.current;
+      queued.current = null;
+      if (pending && pending.next !== view.current) {
+        navigateRef.current(pending.next, pending.writeHistory);
+        return;
+      }
+      if (next)
         projectScroll.current
           ?.querySelector("[data-preview-title]")
           ?.focus({ preventScroll: true });
       else tile.current?.focus({ preventScroll: true });
-    }, duration * 1000);
-    return () => clearTimeout(timeout);
-  }, [open, duration]);
-  function navigate(next) {
-    if (next === open) return;
-    const rect = tile.current?.getBoundingClientRect();
-    const onScreen =
-      rect && rect.top >= 60 && rect.bottom <= window.innerHeight;
-    setAnimateTile(Boolean(onScreen));
-    setOpen(next);
-    history.pushState(null, "", next ? "#fitbit" : "#work");
+    };
+    if (shouldExpand) {
+      if (next) {
+        const reveal = (element, delay, duration) => {
+          const animation = element.animate([{ opacity: 0 }, { opacity: 1 }], {
+            delay,
+            duration,
+            easing: "ease-in-out",
+            fill: "both",
+          });
+          animation.finished.then(
+            () => animation.cancel(),
+            () => {},
+          );
+        };
+        reveal(
+          projectScroll.current.querySelector("[data-project-overview]"),
+          650,
+          150,
+        );
+        reveal(
+          projectScroll.current.querySelector("[data-project-body]"),
+          0,
+          800,
+        );
+      }
+      cancel.current = animateTile({
+        from: source,
+        to: destination,
+        host: transitionHost.current,
+        duration: 800,
+        onFinish: finish,
+      });
+    } else if (!reduced) {
+      // Figma uses a dissolve when the returning mobile tile is off screen.
+      const target = next ? projectScroll.current : grid.current;
+      const animation = target.animate([{ opacity: 0 }, { opacity: 1 }], {
+        duration: 200,
+        easing: "ease-in-out",
+      });
+      animation.finished.then(finish, finish);
+      cancel.current = () => animation.cancel();
+    } else finish();
   }
+
+  useLayoutEffect(() => {
+    navigateRef.current = navigate;
+  });
+  useLayoutEffect(() => {
+    mounted.current = true;
+    const initial = location.hash === "#fitbit";
+    view.current = initial;
+    // Read the browser-only hash before paint to avoid flashing the wrong view.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setOpen(initial);
+    setReady(true);
+    if (!location.hash) history.replaceState(null, "", "#work");
+    const pop = () => navigateRef.current(location.hash === "#fitbit", false);
+    const resized = () => cancel.current?.();
+    window.addEventListener("popstate", pop);
+    window.addEventListener("resize", resized);
+    return () => {
+      mounted.current = false;
+      queued.current = null;
+      cancel.current?.();
+      window.removeEventListener("popstate", pop);
+      window.removeEventListener("resize", resized);
+    };
+  }, []);
+
   return (
-    <LayoutGroup id="fitbit-design-preview">
-      <div className={styles.preview}>
-        <a
-          className={styles.skipLink}
-          href={open ? "#fitbit-content" : "#preview-work"}
+    <div className={styles.preview} data-ready={ready} aria-busy={busy}>
+      <a
+        className={styles.skipLink}
+        href={open ? "#fitbit-content" : "#preview-work"}
+      >
+        Skip to content
+      </a>
+      <header className={styles.header}>
+        <button
+          className={styles.logo}
+          onClick={() => navigate(false)}
+          aria-label="Back to Work"
         >
-          Skip to content
-        </a>
-        <header className={styles.header}>
-          <button
-            className={styles.logo}
-            onClick={() => navigate(false)}
-            aria-label="Back to Work"
-          >
-            <Image
-              src="/design-preview/logo.jpg"
-              width={45}
-              height={45}
-              alt="Camden Foley Design"
-              priority
-            />
+          <Image
+            src="/design-preview/logo.jpg"
+            width={45}
+            height={45}
+            alt="Camden Foley Design"
+            priority
+          />
+        </button>
+        <nav aria-label="Main navigation">
+          <button aria-current="page" onClick={() => navigate(false)}>
+            WORK
           </button>
-          <nav aria-label="Main navigation">
-            <button aria-current="page" onClick={() => navigate(false)}>
-              WORK
-            </button>
-            <Link href="/info">INFO</Link>
-          </nav>
-        </header>
-        <div
-          ref={grid}
-          id="preview-work"
-          className={styles.workScroll}
-          inert={open}
-          aria-hidden={open}
-        >
-          <div className={styles.workIntro}>
-            <h1>Portfolio</h1>
-            <div>
-              <p>Amazon · Walmart · Razer · IDEO · NewDeal</p>
-              <p>
-                Google · Meta · Verizon · Fitbit · Belkin · Herschel · J&J ·
-                Verb Surgical · Ford · Lilly · Michelin · Kohls · Marvin ·
-                Willow
-              </p>
+          <Link href="/info">INFO</Link>
+        </nav>
+      </header>
+      <div
+        ref={grid}
+        id="preview-work"
+        className={styles.workScroll}
+        data-active={!open}
+        inert={open}
+        aria-hidden={open}
+      >
+        <div className={styles.workIntro}>
+          <h1>Portfolio</h1>
+          <div>
+            <p>Amazon • Walmart • Razer • IDEO • NewDeal</p>
+            <p>
+              Google • Meta • Verizon • Fitbit • Belkin • Herschel • J&amp;J •
+              Verb Surgical • Ford • Lilly • Michelin • Kohls • Marvin • Willow
+            </p>
+          </div>
+        </div>
+        <div className={styles.grid}>
+          {projects.map((p) =>
+            p.sys.id === project.sys.id ? (
+              <button
+                ref={tile}
+                key={p.sys.id}
+                className={styles.workTile}
+                onClick={() => navigate(true)}
+                aria-label="Open Fitness Trackers design preview"
+              >
+                <div
+                  ref={workArtwork}
+                  className={`${styles.artwork} ${styles.workArtwork}`}
+                >
+                  <Artwork project={p} />
+                </div>
+              </button>
+            ) : p.isPlaceholder ? (
+              <article
+                className={styles.workTile}
+                key={p.sys.id}
+                aria-label={`${p.name} — unpublished placeholder`}
+              >
+                <div className={`${styles.artwork} ${styles.workArtwork}`}>
+                  <Artwork project={p} />
+                </div>
+              </article>
+            ) : (
+              <a
+                key={p.sys.id}
+                className={styles.workTile}
+                href={`/projects${p.slug}`}
+              >
+                <div className={`${styles.artwork} ${styles.workArtwork}`}>
+                  <Artwork project={p} />
+                </div>
+              </a>
+            ),
+          )}
+        </div>
+        <footer className={styles.workFooter}>
+          <div className={styles.footerLinks}>
+            {footerLinks?.map((link) => (
+              <a
+                key={link.label}
+                href={link.href}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {link.label.toLowerCase()}
+              </a>
+            ))}
+          </div>
+          <span>
+            SITE CONTENT © CAMDEN FOLEY 2015–2026. ALL RIGHTS RESERVED.
+          </span>
+        </footer>
+      </div>
+      <main
+        id="fitbit-content"
+        ref={projectScroll}
+        className={styles.projectScroll}
+        data-active={open}
+        inert={!open}
+        aria-hidden={!open}
+        aria-label="Fitness Trackers project"
+      >
+        <div className={styles.projectLayout}>
+          <aside className={styles.sidebar}>
+            <div
+              ref={projectArtwork}
+              className={`${styles.artwork} ${styles.projectArtwork}`}
+            >
+              <Artwork project={project} expanded />
+            </div>
+            <div data-project-overview>
+              <Overview project={project} reduced={reduced} />
+            </div>
+          </aside>
+          <div data-project-body className={styles.projectBody}>
+            {sections.map((section) => (
+              <Gallery
+                key={section.sys.id}
+                section={section}
+                reduced={reduced}
+              />
+            ))}
+            <div className={styles.closing}>
+              <Copy document={project.closing} />
             </div>
           </div>
-          <div className={styles.grid}>
-            {projects.map((p) =>
-              p.sys.id === project.sys.id ? (
-                <button
-                  ref={tile}
-                  key={p.sys.id}
-                  className={`${styles.workTile} ${styles.fitbitTile}`}
-                  onClick={() => navigate(true)}
-                  aria-label="Open Fitness Trackers design preview"
-                >
-                  {!open && (
-                    <motion.div
-                      layoutId={shared}
-                      transition={{ duration, ease: EASE }}
-                      className={styles.artwork}
-                    >
-                      <Artwork project={project} />
-                    </motion.div>
-                  )}
-                </button>
-              ) : (
-                <a
-                  key={p.sys.id}
-                  className={styles.workTile}
-                  href={`/projects${p.slug}`}
-                  aria-label={`${p.name}${p.locked ? " — password protected" : ""}`}
-                >
-                  <div className={styles.artwork}>
-                    <Artwork project={p} />
-                  </div>
-                </a>
-              ),
-            )}
-          </div>
-          <footer className={styles.workFooter}>
-            <a href="mailto:camdenfoleydesign@gmail.com">
-              camdenfoleydesign@gmail.com
-            </a>
-            <span>Fitbit design review · unpublished preview</span>
-          </footer>
         </div>
-        <AnimatePresence initial={false}>
-          {open && (
-            <motion.main
-              key="fitbit-project"
-              id="fitbit-content"
-              ref={projectScroll}
-              className={styles.projectScroll}
-              initial={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: reduced ? 0 : 0.2 }}
-              aria-label="Fitness Trackers project"
-            >
-              <div className={styles.projectLayout}>
-                <aside className={styles.sidebar}>
-                  <motion.div
-                    layoutId={shared}
-                    transition={{ duration, ease: EASE }}
-                    className={`${styles.artwork} ${styles.projectArtwork}`}
-                  >
-                    <Artwork project={project} expanded />
-                  </motion.div>
-                  <Overview project={project} reduced={reduced} />
-                </aside>
-                <motion.div
-                  className={styles.projectBody}
-                  initial={false}
-                  animate={{ opacity: 1 }}
-                  transition={{ duration: reduced ? 0 : 0.65 }}
-                >
-                  {sections.map((section) => (
-                    <Gallery
-                      key={section.sys.id}
-                      section={section}
-                      reduced={reduced}
-                    />
-                  ))}
-                  <div className={styles.closing}>
-                    <Copy document={project.closing} />
-                  </div>
-                </motion.div>
-              </div>
-            </motion.main>
-          )}
-        </AnimatePresence>
-      </div>
-    </LayoutGroup>
+      </main>
+      <div
+        ref={transitionHost}
+        data-transition-layer
+        className={styles.transitionHost}
+        aria-hidden="true"
+      />
+    </div>
   );
 }

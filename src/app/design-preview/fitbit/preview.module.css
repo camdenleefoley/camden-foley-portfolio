@@ -21,9 +21,7 @@
   outline: 2px solid #000;
   outline-offset: 4px;
 }
-.preview p,
-.preview h1,
-.preview h2 {
+.preview :where(p, h1, h2) {
   margin: 0;
 }
 .header {
@@ -155,7 +153,7 @@
   font-weight: 600;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  margin-top: 5px !important;
+  margin-top: 5px;
   line-height: 13px;
 }
 .tags {
@@ -165,7 +163,7 @@
   letter-spacing: 0.05em;
   text-transform: uppercase;
   color: var(--detail);
-  margin-top: 5px !important;
+  margin-top: 5px;
 }
 .lock {
   position: absolute;
@@ -222,12 +220,12 @@
 .projectArtwork .company {
   font-size: 14px;
   line-height: 18px;
-  margin-top: 8px !important;
+  margin-top: 8px;
 }
 .projectArtwork .tags {
   font-size: 12px;
   line-height: 16px;
-  margin-top: 8px !important;
+  margin-top: 8px;
 }
 .overview {
   border: 1px solid var(--border);
@@ -272,7 +270,7 @@
   font-weight: 400;
 }
 .paragraph + .paragraph {
-  margin-top: 20px !important;
+  margin-top: 20px;
 }
 .bold {
   font-weight: 600;
@@ -562,4 +560,225 @@
 .desktopImages video {
   position: absolute;
   inset: 0;
+}
+
+/* Work uses one 334 × 538 tile system, scaled as a whole at every width. */
+.preview[data-ready="false"] {
+  visibility: hidden;
+}
+.workScroll[data-active="false"],
+.projectScroll[data-active="false"] {
+  visibility: hidden;
+  pointer-events: none;
+}
+.workScroll {
+  scrollbar-gutter: auto;
+  padding: 40px 40px 100px;
+}
+.workIntro {
+  height: 69px;
+  gap: 40px;
+  margin-bottom: 20px;
+  padding-bottom: 10px;
+}
+.workIntro h1 {
+  font-size: 48px;
+  line-height: normal;
+}
+.workIntro p:first-child {
+  font-size: 18px;
+  line-height: 22px;
+  letter-spacing: -0.02em;
+  white-space: pre-wrap;
+}
+.workIntro p:last-child {
+  font-size: 14px;
+  line-height: 18px;
+  margin-top: 5px;
+  letter-spacing: -0.02em;
+}
+.grid {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  column-gap: 21.166px;
+  row-gap: 20px;
+}
+.workTile {
+  aspect-ratio: 334/538;
+  border-radius: 0;
+  container-type: inline-size;
+}
+.workArtwork {
+  --u: calc(100cqw / 334);
+  height: 100%;
+  border-width: calc(2 * var(--u));
+  border-radius: calc(25 * var(--u));
+}
+.workArtwork .hero {
+  aspect-ratio: auto;
+  height: calc(418 * var(--u));
+  flex: none;
+}
+.workArtwork .tileText {
+  display: flex;
+  flex-direction: column;
+  gap: calc(14 * var(--u));
+  padding: calc(16 * var(--u)) calc(18 * var(--u));
+}
+.workArtwork .tileText h2 {
+  font-size: calc(28 * var(--u));
+  line-height: calc(24 * var(--u));
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  font-weight: 600;
+}
+.workArtwork .company {
+  font-size: calc(18 * var(--u));
+  line-height: calc(18 * var(--u));
+  letter-spacing: 0.1em;
+  margin: 0;
+  white-space: nowrap;
+}
+.workArtwork .tags {
+  font-size: calc(14 * var(--u));
+  line-height: calc(14 * var(--u));
+  letter-spacing: 0.06em;
+  margin: 0;
+  white-space: nowrap;
+}
+.workTile:hover .artwork {
+  border-color: var(--border);
+}
+.workFooter {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 5;
+  height: 60px;
+  background: white;
+  border-top: 1px solid black;
+  padding: 0 20px;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+.footerLinks {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+.workFooter a {
+  font-size: 16px;
+  line-height: 14px;
+  padding: 5px 12px 9px;
+  border: 1px solid black;
+  border-radius: 25px;
+}
+.workFooter a:hover {
+  background: black;
+  color: white;
+}
+.workFooter span {
+  font-size: 8px;
+  line-height: 12px;
+  color: black;
+}
+.transitionHost {
+  position: fixed;
+  inset: 60px 0 0;
+  overflow: hidden;
+  z-index: 30;
+  pointer-events: none;
+}
+.transitionHost .artwork {
+  max-width: none;
+}
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .workIntro h1 {
+    font-size: 40px;
+  }
+  .workIntro p:first-child {
+    font-size: 16px;
+  }
+  .workIntro p:last-child {
+    font-size: 12px;
+  }
+  .workFooter a {
+    font-size: 13px;
+    padding-inline: 10px;
+  }
+  .footerLinks {
+    gap: 10px;
+  }
+  .workFooter span {
+    max-width: 280px;
+    text-align: right;
+  }
+}
+@media (max-width: 1023px) {
+  .workScroll {
+    padding: 20px 20px 0;
+  }
+  .workIntro {
+    height: auto;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    margin: 0 0 20px;
+    padding: 0;
+  }
+  .workIntro h1 {
+    font-size: 36px;
+    line-height: 42px;
+  }
+  .workIntro > div {
+    text-align: left;
+  }
+  .workIntro p:first-child {
+    font-size: 16px;
+    line-height: 22px;
+    letter-spacing: -0.02em;
+  }
+  .workIntro p:last-child {
+    font-size: 12px;
+    line-height: 18px;
+    letter-spacing: -0.02em;
+  }
+  .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: 28px;
+    row-gap: 20px;
+  }
+  .workFooter {
+    position: static;
+    height: auto;
+    margin: 20px -20px 0;
+    padding: 20px;
+    gap: 20px;
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .footerLinks {
+    flex-wrap: wrap;
+    width: 100%;
+    gap: 20px 15px;
+  }
+  .footerLinks a:first-child {
+    margin-right: 40px;
+  }
+  .workFooter a {
+    font-size: 16px;
+    line-height: 14px;
+  }
+  .workFooter span {
+    font-size: 10px;
+  }
+}
+@media (max-width: 599px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
