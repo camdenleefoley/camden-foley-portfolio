@@ -139,7 +139,7 @@
   transition: transform 0.2s ease-in-out;
 }
 .workTile:hover .hero img {
-  transform: scale(1.01);
+  transform: none;
 }
 .workTile:hover .artwork {
   border-color: var(--ink);
@@ -1179,4 +1179,154 @@
   .supportFooter .footerLinks a:first-child {
     flex-basis: 100%;
   }
+}
+
+/* Shared approved mobile footer and whole-card hover. */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .workTile {
+    transition: transform 200ms ease-in-out;
+    transform-origin: center;
+  }
+  .workTile:hover {
+    transform: scale(1.01);
+    z-index: 1;
+  }
+}
+.previousImage,
+.nextImage {
+  color: #000;
+  text-shadow: none;
+}
+.projectScroll {
+  overflow-anchor: none;
+}
+@media (min-width: 1024px) {
+  .sidebar {
+    max-height: calc(100dvh - 100px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+  }
+  .collectionLayout {
+    height: calc(100dvh - 120px);
+    min-height: 560px;
+    padding: 24px 40px 20px;
+    gap: 24px;
+  }
+  .collectionIntro {
+    gap: 10px;
+    flex: none;
+  }
+  .collectionIntro h1 {
+    font-size: clamp(32px, 2.78vw, 48px);
+  }
+  .collectionIntro > p {
+    font-size: clamp(18px, 1.39vw, 24px);
+  }
+  .collectionEyebrow img {
+    width: 36px;
+    height: 36px;
+  }
+  .selectedProjects {
+    flex: 1;
+    min-height: 0;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-items: center;
+  }
+  .selectedProjects .workTile {
+    width: min(100%, calc((100dvh - 420px) * 334 / 538));
+    justify-self: center;
+  }
+  .collectionClosing {
+    flex: none;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+  }
+  .collectionClosing button {
+    flex: none;
+  }
+  .collectionClosing p {
+    max-width: 1000px;
+  }
+  .supportScroll:has(.collectionLayout) {
+    scroll-snap-type: y mandatory;
+    scroll-padding-top: 0;
+  }
+  .collectionLayout,
+  .collectionPortfolio {
+    scroll-snap-align: start;
+  }
+  .collectionPortfolio {
+    padding-top: 0;
+    scroll-margin-top: 0;
+    min-height: calc(100dvh - 120px);
+  }
+  .collectionPortfolio::before {
+    margin-bottom: 40px;
+  }
+}
+@media (max-width: 1023px) {
+  .workFooter,
+  .supportFooter {
+    margin: 20px -20px 0;
+    width: calc(100% + 40px);
+    gap: 0;
+    padding: 0 20px env(safe-area-inset-bottom, 0px);
+  }
+  .supportFooter {
+    margin: 0;
+    width: 100%;
+  }
+  .workFooter .footerLinks {
+    display: grid;
+    grid-template-columns: auto auto auto;
+    justify-content: space-between;
+    gap: 15px 10px;
+    width: 100%;
+    padding: 20px 0;
+  }
+  .workFooter .footerLinks a:first-child {
+    grid-column: 1/-1;
+    margin: 0;
+    width: 100%;
+  }
+  .workFooter > span {
+    width: calc(100% + 40px);
+    margin: 0 -20px;
+    border-top: 1px solid var(--divider);
+    padding: 20px;
+    text-align: center;
+    font-size: 10px;
+    line-height: 16px;
+  }
+}
+@media (max-width: 359px) {
+  .workFooter .footerLinks {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+  }
+  .workFooter .footerLinks a:first-child {
+    flex-basis: 100%;
+  }
+}
+@media (min-width: 1024px) {
+  .selectedProjects .workTile {
+    width: min(300px, 100%, calc((100dvh - 440px) * 334 / 538));
+  }
+}
+.previewNotice {
+  position: fixed;
+  bottom: 80px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 60;
+  padding: 12px 20px;
+  border: 1px solid var(--border);
+  border-radius: 25px;
+  background: var(--surface);
+  color: var(--ink);
+  max-width: calc(100% - 40px);
 }

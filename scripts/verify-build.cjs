@@ -109,6 +109,28 @@ async function main() {
     }
     check(ready, "Local built-app server did not start");
 
+    if (process.env.VERCEL_ENV === "production") {
+      for (const path of [
+        "/design-preview/fitbit",
+        "/api/design-preview/project?slug=ndd-x-fitbit_fitness-trackers",
+      ]) {
+        check(
+          (await request(path)).status === 404,
+          "Design drafts exposed on production",
+        );
+        count++;
+      }
+    } else {
+      for (const slug of ["amazon_vista-smart-sort", "unknown-project"]) {
+        check(
+          (await request(`/api/design-preview/project?slug=${slug}`)).status ===
+            404,
+          "Unfinished/unknown preview was exposed",
+        );
+        count++;
+      }
+    }
+
     const wrong = await post("/api/projects", {
       password: randomBytes(32).toString("hex"),
     });

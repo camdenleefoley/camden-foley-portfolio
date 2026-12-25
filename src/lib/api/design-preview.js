@@ -8,6 +8,43 @@ import { getSite } from "@/lib/api/site";
 import { getPage } from "@/lib/api/pages";
 import workDesign from "@/lib/work-design.json";
 
+export async function getDesignProject(slug) {
+  const design = workDesign.find(
+    (item) =>
+      item.slug === `/${slug.replace(/^\/+/, "")}` && !item.isPlaceholder,
+  );
+  if (!design) return null;
+  // This author-review query deliberately excludes password/session fields.
+  const result = await fetchGraphQL(
+    `query { projectCollection(where:{slug:${JSON.stringify(design.slug)}},preview:true,limit:1){items{sys{id} name slug client date tags brief{json} highlights{json} role{json} closing{json} heroImage{url width height description} sectionsCollection(limit:25){items{sys{id}}}}}}`,
+    true,
+  );
+  const project = extractEntries(result, "projectCollection")?.[0];
+  if (!project) return null;
+  const ids = getCollectionIds(project.sectionsCollection) || [];
+  const response = ids.length
+    ? await fetchGraphQL(
+        `query { projectSectionCollection(where:{sys:{id_in:${JSON.stringify(ids)}}},preview:true,limit:25){items{sys{id} title{json} subtitle description{json} reverseDesktopImages projectSectionImagesCollection(limit:10){items{sys{id} name desktopImage{url width height description contentType} mobileImage{url width height description contentType}}}}}}`,
+        true,
+      )
+    : null;
+  const entries = response
+    ? extractEntries(response, "projectSectionCollection") || []
+    : [];
+  return {
+    project: {
+      ...project,
+      name: design.name,
+      company: design.company,
+      tags: design.tags,
+      sectionsCollection: undefined,
+    },
+    sections: ids
+      .map((id) => entries.find((s) => s?.sys.id === id))
+      .filter(Boolean),
+  };
+}
+
 // Only the isolated design-review route reads drafts. The live routes keep using
 // the Delivery API and the existing password/session checks.
 export async function getFitbitPreview() {

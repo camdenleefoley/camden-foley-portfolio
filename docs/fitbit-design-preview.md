@@ -83,3 +83,27 @@ Gallery arrows now have transparent backgrounds. Description expansion lasts
 gallery also includes the closing slogan in that geometry. User touch, pointer,
 keyboard, or wheel input cancels the automatic scroll; reduced motion bypasses it.
 Work, Info, Collections, and Fitbit hash navigation supports browser Back/Forward.
+
+## Full-project review and interaction corrections
+
+All 23 non-placeholder Work tiles and collection tiles now use the shared new
+project layout. Selected project content is requested on demand through
+`/api/design-preview/project`; only allowlisted, completed project slugs are
+accepted. Password fields are never queried or returned. The endpoint follows the
+same New-only, non-production boundary as the protected author-review page and
+returns 404 on Production. Existing public project routes and their password
+checks remain unchanged. Six unfinished Amazon placeholders still return 404.
+
+The shared mobile footer has a full-width email pill and centered copyright.
+Gallery arrows are black without shadow. Entire desktop tiles scale to 101% on
+hover. Desktop overview panels scroll within the left column; mobile auto-scroll
+never moves the desktop right column. Mobile collapse reserves scroll extent
+before the panel shrinks, then eases the image/heading back toward the center.
+Tile transitions hold the destination background hidden for the first 55% before
+fading it in. Collection tiles animate from their actual collection positions.
+
+Desktop Collections now fits its introduction, four tiles, closing text, and CTA
+inside one available viewport. Its full-portfolio divider scrolls to the fixed
+header boundary and the two sections use desktop scroll snapping. The existing
+Figma desktop Collection was updated with 24 px top padding and gaps and 300 px
+selected tiles, saved as version 2436653785044355396.

@@ -88,7 +88,7 @@ export function InfoPage({ info, footerLinks }) {
   );
 }
 
-function Card({ project, onFitbit }) {
+function Card({ project, onProject }) {
   const artwork = (
     <div className={`${styles.artwork} ${styles.workArtwork}`}>
       <Artwork project={project} />
@@ -103,24 +103,18 @@ function Card({ project, onFitbit }) {
         {artwork}
       </article>
     );
-  if (project.slug === "/ndd-x-fitbit_fitness-trackers")
-    return (
-      <button
-        className={styles.workTile}
-        onClick={onFitbit}
-        aria-label="Open Fitness Trackers design preview"
-      >
-        {artwork}
-      </button>
-    );
   return (
-    <a className={styles.workTile} href={`/projects${project.slug}`}>
+    <button
+      className={styles.workTile}
+      onClick={(event) => onProject(project, true, event.currentTarget)}
+      aria-label={"Open " + project.name + " design preview"}
+    >
       {artwork}
-    </a>
+    </button>
   );
 }
 
-export function CollectionsPage({ projects, footerLinks, onFitbit, reduced }) {
+export function CollectionsPage({ projects, footerLinks, onProject, reduced }) {
   const [full, setFull] = useState(false);
   const portfolio = useRef(null);
   const selected = [
@@ -155,7 +149,11 @@ export function CollectionsPage({ projects, footerLinks, onFitbit, reduced }) {
         </div>
         <div className={styles.selectedProjects}>
           {selected.map((project) => (
-            <Card key={project.sys.id} project={project} onFitbit={onFitbit} />
+            <Card
+              key={project.sys.id}
+              project={project}
+              onProject={onProject}
+            />
           ))}
         </div>
         <div className={styles.collectionClosing}>
@@ -203,7 +201,11 @@ export function CollectionsPage({ projects, footerLinks, onFitbit, reduced }) {
         </div>
         <div className={styles.grid}>
           {projects.map((project) => (
-            <Card key={project.sys.id} project={project} onFitbit={onFitbit} />
+            <Card
+              key={project.sys.id}
+              project={project}
+              onProject={onProject}
+            />
           ))}
         </div>
       </div>

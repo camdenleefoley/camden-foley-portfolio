@@ -4,16 +4,19 @@ const scrolling = new WeakMap();
 // immediately returns control to the reader.
 export function revealPanelBottom(
   panel,
-  { reduced = false, closing = false } = {},
+  { reduced = false, closing = false, expanded = true } = {},
 ) {
+  if (window.matchMedia("(min-width: 1024px)").matches) return;
   const scroller = panel?.closest("#fitbit-content");
   if (!scroller || scroller.dataset.active !== "true") return;
   scrolling.get(scroller)?.();
   let frame;
   let stopped = false;
+  let reserve;
   const cancel = () => {
     stopped = true;
     cancelAnimationFrame(frame);
+    reserve?.remove();
     scroller.removeEventListener("touchstart", cancel);
     scroller.removeEventListener("wheel", cancel);
     scroller.removeEventListener("pointerdown", cancel);
@@ -21,6 +24,27 @@ export function revealPanelBottom(
     if (scrolling.get(scroller) === cancel) scrolling.delete(scroller);
   };
   scrolling.set(scroller, cancel);
+  const initialTop = scroller.scrollTop;
+  let collapseTarget = initialTop;
+  if (!expanded) {
+    const body = panel.querySelector("[data-expanding-copy]");
+    const shrinking = body?.getBoundingClientRect().height || 0;
+    const section = panel.closest("section") || panel;
+    const box = section.getBoundingClientRect();
+    const visible = scroller.clientHeight;
+    const finalMax = Math.max(0, scroller.scrollHeight - shrinking - visible);
+    const centered =
+      initialTop +
+      box.top -
+      scroller.getBoundingClientRect().top -
+      Math.max(16, (visible - (box.height - shrinking)) / 2);
+    collapseTarget = Math.min(finalMax, Math.max(0, centered));
+    reserve = document.createElement("div");
+    reserve.setAttribute("aria-hidden", "true");
+    reserve.dataset.scrollReserve = "";
+    reserve.style.height = shrinking + "px";
+    scroller.append(reserve);
+  }
   frame = requestAnimationFrame(() => {
     const body = panel.querySelector("[data-expanding-copy]");
     const remaining = body
@@ -35,15 +59,16 @@ export function revealPanelBottom(
         scroller.getBoundingClientRect().bottom,
         viewport ? viewport.offsetTop + viewport.height : window.innerHeight,
       ) - 16;
-    const distance = Math.max(
+    let distance = Math.max(
       0,
       anchor.getBoundingClientRect().bottom + remaining - bottom,
     );
-    if (distance < 0.5) {
+    if (!expanded) distance = collapseTarget - initialTop;
+    if (Math.abs(distance) < 0.5) {
       cancel();
       return;
     }
-    const start = scroller.scrollTop;
+    const start = expanded ? scroller.scrollTop : initialTop;
     const started = performance.now();
     scroller.addEventListener("touchstart", cancel, { passive: true });
     scroller.addEventListener("wheel", cancel, { passive: true });

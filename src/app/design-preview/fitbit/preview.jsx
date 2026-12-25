@@ -114,11 +114,15 @@ function Gallery({ section, reduced, last = false }) {
   const desktop = section.reverseDesktopImages ? [...items].reverse() : items;
   const change = (direction) => {
     const next = (active + direction + items.length) % items.length;
-    reveal.current = next !== 0;
+    if (expanded && next === 0)
+      revealPanelBottom(panel.current, { reduced, expanded: false });
+    reveal.current = next !== 0 && !expanded;
     setActive(next);
     setExpanded(next !== 0);
   };
   const toggle = () => {
+    if (expanded)
+      revealPanelBottom(panel.current, { reduced, expanded: false });
     reveal.current = !expanded;
     setExpanded((v) => !v);
     setActive(expanded ? 0 : 1);
@@ -255,7 +259,11 @@ function Gallery({ section, reduced, last = false }) {
           data-expanding-copy
           onAnimationStart={() => {
             if (reveal.current)
-              revealPanelBottom(panel.current, { reduced, closing: last });
+              revealPanelBottom(panel.current, {
+                reduced,
+                closing: last,
+                expanded,
+              });
           }}
           onAnimationComplete={() => {
             if (reveal.current) {
@@ -277,14 +285,27 @@ function Gallery({ section, reduced, last = false }) {
 }
 
 export default function FitbitPreview({
-  project,
+  project: initialProject,
   projects,
-  sections,
+  sections: initialSections,
   footerLinks,
   info,
 }) {
+  const [selection, setSelection] = useState({
+    project: initialProject,
+    sections: initialSections,
+  });
+  const { project, sections } = selection;
+  const selectionRef = useRef(selection);
+  const projectCache = useRef(new Map([[initialProject.slug, selection]]));
+  const projectRequest = useRef(0);
+  const openProjectRef = useRef(null);
+  const [loading, setLoading] = useState("");
+  const [loadError, setLoadError] = useState("");
   const [open, setOpen] = useState(false);
   const [supportPage, setSupportPage] = useState(null);
+  const [supportContent, setSupportContent] = useState(null);
+  const originTile = useRef(null);
   const support = useRef(null);
   const supportScroll = useRef(null);
   const supportNavigate = useRef(null);
@@ -300,11 +321,16 @@ export default function FitbitPreview({
   const running = useRef(false);
   const queued = useRef(null);
   const cancel = useRef(null);
+  const backgroundAnimation = useRef(null);
   const mounted = useRef(false);
   const navigateRef = useRef(null);
   const reduced = useReducedMotion();
 
   function navigate(next, writeHistory = true) {
+    if (!next) {
+      projectRequest.current++;
+      setLoading("");
+    }
     if (support.current) {
       support.current = null;
       flushSync(() => setSupportPage(null));
@@ -319,7 +345,10 @@ export default function FitbitPreview({
       return;
     }
     if (next === view.current) return;
-    const source = next ? workArtwork.current : projectArtwork.current;
+    const source = next
+      ? originTile.current?.querySelector(".tile-image")?.parentElement ||
+        workArtwork.current
+      : projectArtwork.current;
     const destination = next ? projectArtwork.current : workArtwork.current;
     if (next) projectScroll.current.scrollTop = 0;
     const shouldExpand =
@@ -330,9 +359,21 @@ export default function FitbitPreview({
       setOpen(next);
       setBusy(true);
     });
-    if (writeHistory) history.pushState(null, "", next ? "#fitbit" : "#work");
+    if (writeHistory)
+      history.pushState(
+        null,
+        "",
+        next
+          ? selectionRef.current.project.slug === initialProject.slug
+            ? "#fitbit"
+            : "#project/" + selectionRef.current.project.slug.slice(1)
+          : "#work",
+      );
     const finish = () => {
+      backgroundAnimation.current?.cancel();
+      backgroundAnimation.current = null;
       cancel.current = null;
+      originTile.current = null;
       running.current = false;
       if (!mounted.current) return;
       setBusy(false);
@@ -349,30 +390,22 @@ export default function FitbitPreview({
       else tile.current?.focus({ preventScroll: true });
     };
     if (shouldExpand) {
-      if (next) {
-        const reveal = (element, delay, duration) => {
-          const animation = element.animate([{ opacity: 0 }, { opacity: 1 }], {
-            delay,
-            duration,
-            easing: "ease-in-out",
-            fill: "both",
-          });
-          animation.finished.then(
-            () => animation.cancel(),
-            () => {},
-          );
-        };
-        reveal(
-          projectScroll.current.querySelector("[data-project-overview]"),
-          650,
-          150,
-        );
-        reveal(
-          projectScroll.current.querySelector("[data-project-body]"),
-          0,
-          800,
-        );
-      }
+      // Hide the destination's surroundings behind the moving tile, then
+      // reveal them late so the overlay never appears pasted over a full page.
+      const background = next ? projectScroll.current : grid.current;
+      const backgroundReveal = background.animate(
+        [
+          { opacity: 0, offset: 0 },
+          { opacity: 0, offset: 0.55 },
+          { opacity: 1, offset: 1 },
+        ],
+        { duration: 800, easing: "ease-in-out", fill: "both" },
+      );
+      backgroundAnimation.current = backgroundReveal;
+      backgroundReveal.finished.then(
+        () => backgroundReveal.cancel(),
+        () => {},
+      );
       cancel.current = animateTile({
         from: source,
         to: destination,
@@ -406,7 +439,41 @@ export default function FitbitPreview({
     } else finish();
   }
 
+  async function openProject(summary, writeHistory = true, origin = null) {
+    if (!summary || summary.isPlaceholder) return;
+    const requestId = ++projectRequest.current;
+    setLoading(summary.name);
+    setLoadError("");
+    try {
+      let data = projectCache.current.get(summary.slug);
+      if (!data) {
+        const response = await fetch(
+          "/api/design-preview/project?slug=" +
+            encodeURIComponent(summary.slug),
+        );
+        if (!response.ok) throw new Error("Project unavailable");
+        data = await response.json();
+        projectCache.current.set(summary.slug, data);
+      }
+      if (!mounted.current || requestId !== projectRequest.current) return;
+      originTile.current = origin;
+      selectionRef.current = data;
+      flushSync(() => {
+        setSelection(data);
+        setLoading("");
+      });
+      navigateRef.current(true, writeHistory);
+    } catch {
+      if (requestId === projectRequest.current) {
+        setLoading("");
+        setLoadError("This preview could not load. Please try the tile again.");
+      }
+    }
+  }
+
   function showSupport(next, writeHistory = true) {
+    projectRequest.current++;
+    setLoading("");
     queued.current = null;
     cancel.current?.();
     view.current = false;
@@ -415,6 +482,7 @@ export default function FitbitPreview({
       setOpen(false);
       setBusy(false);
       setSupportPage(next);
+      setSupportContent(next);
     });
     if (writeHistory) history.pushState(null, "", `#${next}`);
     supportScroll.current.scrollTop = 0;
@@ -426,6 +494,7 @@ export default function FitbitPreview({
   useLayoutEffect(() => {
     navigateRef.current = navigate;
     supportNavigate.current = showSupport;
+    openProjectRef.current = openProject;
   });
   useLayoutEffect(() => {
     mounted.current = true;
@@ -439,12 +508,27 @@ export default function FitbitPreview({
       : null;
     support.current = initialSupport;
     setSupportPage(initialSupport);
+    setSupportContent(initialSupport);
     setReady(true);
     if (!location.hash) history.replaceState(null, "", "#work");
-    const pop = () =>
-      ["#info", "#collections"].includes(location.hash)
-        ? supportNavigate.current(location.hash.slice(1), false)
-        : navigateRef.current(location.hash === "#fitbit", false);
+    const pop = () => {
+      if (["#info", "#collections"].includes(location.hash))
+        supportNavigate.current(location.hash.slice(1), false);
+      else if (location.hash.startsWith("#project/"))
+        openProjectRef.current(
+          projects.find(
+            (p) => p.slug === "/" + decodeURIComponent(location.hash.slice(9)),
+          ),
+          false,
+        );
+      else if (location.hash === "#fitbit")
+        openProjectRef.current(
+          projects.find((p) => p.slug === initialProject.slug),
+          false,
+        );
+      else navigateRef.current(false, false);
+    };
+    if (location.hash.startsWith("#project/")) pop();
     const resized = () => cancel.current?.();
     window.addEventListener("popstate", pop);
     window.addEventListener("resize", resized);
@@ -455,13 +539,13 @@ export default function FitbitPreview({
       window.removeEventListener("popstate", pop);
       window.removeEventListener("resize", resized);
     };
-  }, []);
+  }, [initialProject.slug, projects]);
 
   return (
     <div
       className={styles.preview}
       data-ready={ready}
-      aria-busy={busy}
+      aria-busy={busy || !!loading}
       onContextMenu={(event) => {
         if (
           event.target instanceof Element &&
@@ -548,41 +632,31 @@ export default function FitbitPreview({
         </div>
         <div className={styles.grid}>
           {projects.map((p) =>
-            p.sys.id === project.sys.id ? (
-              <button
-                ref={tile}
-                key={p.sys.id}
-                className={styles.workTile}
-                onClick={() => navigate(true)}
-                aria-label="Open Fitness Trackers design preview"
-              >
-                <div
-                  ref={workArtwork}
-                  className={`${styles.artwork} ${styles.workArtwork}`}
-                >
-                  <Artwork project={p} />
-                </div>
-              </button>
-            ) : p.isPlaceholder ? (
+            p.isPlaceholder ? (
               <article
-                className={styles.workTile}
                 key={p.sys.id}
-                aria-label={`${p.name} — unpublished placeholder`}
+                className={styles.workTile}
+                aria-label={p.name + " — unpublished placeholder"}
               >
-                <div className={`${styles.artwork} ${styles.workArtwork}`}>
+                <div className={styles.artwork + " " + styles.workArtwork}>
                   <Artwork project={p} />
                 </div>
               </article>
             ) : (
-              <a
+              <button
                 key={p.sys.id}
                 className={styles.workTile}
-                href={`/projects${p.slug}`}
+                ref={p.sys.id === project.sys.id ? tile : undefined}
+                onClick={(event) => openProject(p, true, event.currentTarget)}
+                aria-label={"Open " + p.name + " design preview"}
               >
-                <div className={`${styles.artwork} ${styles.workArtwork}`}>
+                <div
+                  ref={p.sys.id === project.sys.id ? workArtwork : undefined}
+                  className={styles.artwork + " " + styles.workArtwork}
+                >
                   <Artwork project={p} />
                 </div>
-              </a>
+              </button>
             ),
           )}
         </div>
@@ -611,7 +685,7 @@ export default function FitbitPreview({
         data-active={open && !supportPage}
         inert={!open || !!supportPage}
         aria-hidden={!open || !!supportPage}
-        aria-label="Fitness Trackers project"
+        aria-label={project.name + " project"}
       >
         <div className={styles.projectLayout}>
           <aside className={styles.sidebar}>
@@ -622,7 +696,11 @@ export default function FitbitPreview({
               <Artwork project={project} expanded />
             </div>
             <div data-project-overview>
-              <Overview project={project} reduced={reduced} />
+              <Overview
+                key={project.sys.id}
+                project={project}
+                reduced={reduced}
+              />
             </div>
           </aside>
           <div data-project-body className={styles.projectBody}>
@@ -651,18 +729,28 @@ export default function FitbitPreview({
           supportPage === "collections" ? "Amazon collection" : "About Camden"
         }
       >
-        {supportPage === "info" ? (
+        {supportContent === "info" ? (
           <InfoPage info={info} footerLinks={footerLinks} />
         ) : null}
-        {supportPage === "collections" ? (
+        {supportContent === "collections" ? (
           <CollectionsPage
             projects={projects}
             footerLinks={footerLinks}
             reduced={reduced}
-            onFitbit={() => navigate(true)}
+            onProject={openProject}
           />
         ) : null}
       </main>
+      {loading ? (
+        <div className={styles.previewNotice} role="status">
+          Loading {loading}…
+        </div>
+      ) : null}
+      {loadError ? (
+        <div className={styles.previewNotice} role="alert">
+          {loadError}
+        </div>
+      ) : null}
       <div
         ref={transitionHost}
         data-transition-layer

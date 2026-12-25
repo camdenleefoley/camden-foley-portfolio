@@ -82,8 +82,11 @@ export function animateTile({ from, to, host, duration = 800, onFinish }) {
     flex: "none",
   });
   ghost.querySelectorAll("img").forEach((img, i) => {
+    const target = to.querySelectorAll("img")[i];
     const original =
-      to.querySelectorAll("img")[i] || from.querySelectorAll("img")[i];
+      target?.complete && target?.naturalWidth > 0
+        ? target
+        : from.querySelectorAll("img")[i];
     if (original.currentSrc) {
       img.removeAttribute("srcset");
       img.removeAttribute("sizes");
@@ -137,6 +140,13 @@ export function animateTile({ from, to, host, duration = 800, onFinish }) {
   host.replaceChildren(ghost, ...lines.map((line) => line.layer));
   // Align the fixed font's actual glyph box, rather than its line-height box.
   for (const line of lines) {
+    const raw = textBounds(line.label);
+    const visualScale = raw.width ? line.source.width / raw.width : 1;
+    // A hovered card is already 101% of its resting size. Preserve that visual
+    // text size in the overlay instead of losing the hover scale on click.
+    line.label.style.transformOrigin = "0 0";
+    line.label.style.transform = `scale(${visualScale})`;
+    line.scaleY /= visualScale;
     const r = textBounds(line.label),
       box = line.layer.getBoundingClientRect();
     Object.assign(line.label.style, {
