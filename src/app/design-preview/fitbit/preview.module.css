@@ -1437,3 +1437,95 @@
     grid-template-columns: repeat(6, minmax(0, 1fr));
   }
 }
+
+/* Review corrections: equal page insets and a consistent 184–280px tile band. */
+@media (min-width: 960px) {
+  .collectionLayout {
+    padding-top: 40px;
+  }
+  .projectArtwork {
+    container-type: inline-size;
+  }
+  .projectArtwork h1 {
+    font-size: clamp(20px, 8cqw, 30px);
+    white-space: nowrap;
+  }
+}
+@media (max-width: 959px) {
+  .collectionLayout {
+    padding-top: 20px;
+  }
+  .galleryTrack {
+    gap: 8px;
+  }
+  .mobileSlide {
+    flex-shrink: 0;
+  }
+  .fourStage {
+    position: relative;
+    width: 100%;
+    height: 100%;
+  }
+  .fourCell {
+    position: absolute;
+    overflow: hidden;
+  }
+  .fourCell img,
+  .fourCell video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+.previousImage,
+.nextImage {
+  mix-blend-mode: normal;
+  text-shadow: none;
+}
+.workTile[data-loading="true"] .artwork {
+  opacity: 0.65;
+  transition: opacity 200ms;
+}
+.collectionPortfolio {
+  padding-top: 0;
+  scroll-margin-top: 0;
+}
+.collectionPortfolio[hidden] {
+  display: none;
+}
+@media (min-width: 600px) and (max-width: 959px) {
+  .grid {
+    column-gap: 20px;
+  }
+}
+@media (min-width: 1280px) and (max-width: 1519px) {
+  .grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1520px) and (max-width: 1759px) {
+  .grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1760px) {
+  .grid {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+}
+
+.workIntro p:last-child {
+  font-size: max(14px, var(--work-company-size, 14px));
+  line-height: 1.4;
+}
+@media (min-width: 600px) and (max-width: 639px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 1279px) {
+  .workIntro p:last-child {
+    font-size: max(12px, var(--work-company-size, 12px));
+  }
+}

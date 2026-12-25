@@ -138,3 +138,23 @@ New Contentful media validations now accept both images and videos in project
 heroes/process slides, collection heroes, and Info media. Only these model
 capabilities were activated; no content entries were published. Social share
 images remain still images, with a branded fallback when a hero is video.
+
+## Gallery interaction and spacing review
+
+Four-image sections now distinguish shared section descriptions (Returns and
+Modularity) from per-image captions. The audit covers 23 projects, 69 sections,
+and 10 four-image sections; all section descriptions are present. No CMS fields,
+content types, internal names, or content entries were changed in this pass.
+
+Mobile four-image cells animate in place over 550ms, click open/close, and retain
+swipe/arrow navigation. Other carousels use an 8px gap and cloned boundary slides
+for continuous wraparound. Arrows sample image-edge luminance and use plain black
+or white without shadow or blend effects. Loading is announced accessibly with a
+subtle tile fade, rather than a floating notification.
+
+Desktop project titles scale within their sidebar container to retain a single
+line. The Work secondary company line follows the rendered tile company size.
+Collections has equal top/side insets (40px desktop, 20px mobile), and the full
+portfolio button positions the divider against the fixed header boundary using
+the actual nested scroller. Responsive column thresholds retain four-column
+desktop at 960px while reducing abrupt tile-size jumps.

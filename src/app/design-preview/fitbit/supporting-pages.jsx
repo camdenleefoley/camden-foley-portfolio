@@ -170,12 +170,19 @@ export function CollectionsPage({ projects, footerLinks, onProject, reduced }) {
             onClick={() => {
               setFull(true);
               requestAnimationFrame(() =>
-                requestAnimationFrame(() =>
-                  portfolio.current?.scrollIntoView({
+                requestAnimationFrame(() => {
+                  const element = portfolio.current;
+                  const scroller = element?.closest("main");
+                  if (!element || !scroller) return;
+                  const top =
+                    scroller.scrollTop +
+                    element.getBoundingClientRect().top -
+                    scroller.getBoundingClientRect().top;
+                  scroller.scrollTo({
+                    top,
                     behavior: reduced ? "instant" : "smooth",
-                    block: "start",
-                  }),
-                ),
+                  });
+                }),
               );
             }}
           >

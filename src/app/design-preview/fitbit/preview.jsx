@@ -1,6 +1,6 @@
 "use client";
 
-import { useLayoutEffect, useRef, useState, useId } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, useId } from "react";
 import { flushSync } from "react-dom";
 import { motion, useReducedMotion } from "framer-motion";
 import Image from "next/image";
@@ -117,8 +117,62 @@ function Gallery({ section, reduced, last = false }) {
   const desktop = section.reverseDesktopImages ? [...items].reverse() : items;
   const isFour = items.length === 4;
   const [gridOpen, setGridOpen] = useState(false);
+  const hasIndividualCaptions =
+    isFour && items.some((item) => text(item.description?.json));
+  const [position, setPosition] = useState(1);
+  const [instantTrack, setInstantTrack] = useState(false);
+  const [arrowColors, setArrowColors] = useState(["white", "white"]);
+  useEffect(() => {
+    const root = gallery.current;
+    if (!root) return;
+    const measure = () => {
+      const media = root.querySelector(`[data-slide-index="${active}"] img`);
+      if (!media?.complete || !media.naturalWidth) return;
+      try {
+        const canvas = document.createElement("canvas");
+        canvas.width = canvas.height = 24;
+        const ctx = canvas.getContext("2d", { willReadFrequently: true });
+        const scale = Math.max(
+          24 / media.naturalWidth,
+          24 / media.naturalHeight,
+        );
+        ctx.drawImage(
+          media,
+          (24 - media.naturalWidth * scale) / 2,
+          (24 - media.naturalHeight * scale) / 2,
+          media.naturalWidth * scale,
+          media.naturalHeight * scale,
+        );
+        setArrowColors(
+          [2, 20].map((x) => {
+            const pixels = ctx.getImageData(x, 9, 2, 6).data;
+            let sum = 0;
+            for (let i = 0; i < pixels.length; i += 4)
+              sum +=
+                0.2126 * pixels[i] +
+                0.7152 * pixels[i + 1] +
+                0.0722 * pixels[i + 2];
+            return sum / (pixels.length / 4) > 145 ? "black" : "white";
+          }),
+        );
+      } catch {
+        setArrowColors(["white", "white"]);
+      }
+    };
+    measure();
+    root.addEventListener("load", measure, true);
+    const observer = new ResizeObserver(measure);
+    observer.observe(root);
+    return () => {
+      root.removeEventListener("load", measure, true);
+      observer.disconnect();
+    };
+  }, [active, gridOpen, section.sys.id]);
+
   const change = (direction) => {
     const next = (active + direction + items.length) % items.length;
+    setInstantTrack(false);
+    setPosition((value) => value + direction);
     if (isFour) {
       setActive(next);
       setGridOpen(true);
@@ -138,6 +192,8 @@ function Gallery({ section, reduced, last = false }) {
     if (isFour) setGridOpen(!expanded);
     setExpanded((v) => !v);
     setActive(isFour ? 0 : expanded ? 0 : 1);
+    setInstantTrack(false);
+    setPosition(isFour ? 1 : expanded ? 1 : 2);
   };
   return (
     <section className={styles.section} aria-label={text(section.title.json)}>
@@ -192,17 +248,54 @@ function Gallery({ section, reduced, last = false }) {
           touch.current = null;
         }}
       >
-        {isFour && !gridOpen ? (
-          <div className={styles.mobileFourGrid}>
+        {isFour ? (
+          <div className={styles.fourStage} data-grid-open={gridOpen}>
             {items.map((item, index) => {
               const asset = item.mobileImage || item.desktopImage;
+              let offset = index - active;
+              if (offset > 2) offset -= items.length;
+              if (offset < -2) offset += items.length;
               return (
-                <button
+                <motion.button
                   key={item.sys.id}
-                  aria-label={"Open image " + (index + 1)}
+                  data-slide-index={index}
+                  className={styles.fourCell}
+                  aria-label={
+                    gridOpen
+                      ? "Close image " + (index + 1)
+                      : "Open image " + (index + 1)
+                  }
+                  tabIndex={gridOpen && index !== active ? -1 : 0}
+                  aria-hidden={gridOpen && index !== active}
+                  initial={false}
+                  animate={{
+                    left: gridOpen
+                      ? `${offset * 102.27}%`
+                      : `${(index % 2) * 50.71}%`,
+                    top: gridOpen ? "0%" : `${Math.floor(index / 2) * 50.71}%`,
+                    width: gridOpen ? "100%" : "49.29%",
+                    height: gridOpen ? "100%" : "49.29%",
+                    borderRadius: gridOpen
+                      ? "25px"
+                      : [
+                          "25px 12.5px 12.5px 12.5px",
+                          "12.5px 25px 12.5px 12.5px",
+                          "12.5px 12.5px 12.5px 25px",
+                          "12.5px 12.5px 25px 12.5px",
+                        ][index],
+                  }}
+                  transition={{
+                    duration: reduced ? 0 : 0.55,
+                    ease: "easeInOut",
+                  }}
                   onClick={() => {
+                    if (gridOpen) {
+                      toggle();
+                      return;
+                    }
                     reveal.current = true;
                     setActive(index);
+                    setPosition(index + 1);
                     setGridOpen(true);
                     setExpanded(true);
                   }}
@@ -214,48 +307,57 @@ function Gallery({ section, reduced, last = false }) {
                     height={asset.height}
                     alt={asset.description || item.name}
                     controls={false}
-                    sizes="50vw"
+                    sizes="100vw"
                   />
-                </button>
+                </motion.button>
               );
             })}
           </div>
         ) : (
+          <motion.div
+            className={styles.galleryTrack}
+            initial={false}
+            animate={{ x: `calc(-${position * 100}% - ${position * 8}px)` }}
+            transition={{
+              duration: reduced || instantTrack ? 0 : 0.55,
+              ease: "easeInOut",
+            }}
+            onAnimationComplete={() => {
+              if (position === 0 || position === items.length + 1) {
+                setInstantTrack(true);
+                setPosition(active + 1);
+              }
+            }}
+            data-gallery-track
+          >
+            {[items[items.length - 1], ...items, items[0]].map((item, i) => {
+              const asset = item.mobileImage || item.desktopImage;
+              return (
+                <div
+                  key={`${item.sys.id}-${i}`}
+                  className={styles.mobileSlide}
+                  data-slide-index={i - 1}
+                  aria-hidden={active !== i - 1}
+                >
+                  <ProjectMedia
+                    src={asset.url}
+                    contentType={asset.contentType}
+                    width={asset.width}
+                    height={asset.height}
+                    alt={asset.description || item.name}
+                    controls={false}
+                    sizes="100vw"
+                  />
+                </div>
+              );
+            })}
+          </motion.div>
+        )}
+        {(!isFour || gridOpen) && (
           <>
-            <motion.div
-              className={styles.galleryTrack}
-              initial={false}
-              animate={{ x: `-${active * 100}%` }}
-              transition={{ duration: reduced ? 0 : 0.3, ease: "easeInOut" }}
-            >
-              {items.map((item, i) => {
-                const asset = item.mobileImage || item.desktopImage;
-                return (
-                  <div
-                    key={item.sys.id}
-                    className={styles.mobileSlide}
-                    aria-hidden={active !== i}
-                    style={{
-                      aspectRatio: expanded
-                        ? `${asset.width}/${asset.height}`
-                        : "1",
-                    }}
-                  >
-                    <ProjectMedia
-                      src={asset.url}
-                      contentType={asset.contentType}
-                      width={asset.width}
-                      height={asset.height}
-                      alt={asset.description || item.name}
-                      controls={false}
-                      sizes="100vw"
-                    />
-                  </div>
-                );
-              })}
-            </motion.div>
             <button
               className={styles.previousImage}
+              style={{ color: arrowColors[0] }}
               onClick={() => change(-1)}
               aria-label="Previous image"
             >
@@ -263,6 +365,7 @@ function Gallery({ section, reduced, last = false }) {
             </button>
             <button
               className={styles.nextImage}
+              style={{ color: arrowColors[1] }}
               onClick={() => change(1)}
               aria-label="Next image"
             >
@@ -324,10 +427,11 @@ function Gallery({ section, reduced, last = false }) {
         >
           <div
             className={
-              styles.descriptionCopy + (isFour ? " " + styles.fourCaptions : "")
+              styles.descriptionCopy +
+              (hasIndividualCaptions ? " " + styles.fourCaptions : "")
             }
           >
-            {isFour ? (
+            {hasIndividualCaptions ? (
               items.map((item, index) => (
                 <div key={item.sys.id} data-caption-active={index === active}>
                   <Copy document={item.description} />
@@ -551,6 +655,22 @@ export default function FitbitPreview({
   }
 
   useLayoutEffect(() => {
+    const update = () => {
+      const company = grid.current?.querySelector(".tile-company");
+      const root = grid.current?.closest("[data-ready]");
+      if (company && root)
+        root.style.setProperty(
+          "--work-company-size",
+          getComputedStyle(company).fontSize,
+        );
+    };
+    const observer = new ResizeObserver(update);
+    if (grid.current) observer.observe(grid.current);
+    update();
+    return () => observer.disconnect();
+  }, []);
+
+  useLayoutEffect(() => {
     navigateRef.current = navigate;
     supportNavigate.current = showSupport;
     openProjectRef.current = openProject;
@@ -705,6 +825,8 @@ export default function FitbitPreview({
               <button
                 key={p.sys.id}
                 className={styles.workTile}
+                data-loading={loading === p.name}
+                aria-busy={loading === p.name}
                 ref={p.sys.id === project.sys.id ? tile : undefined}
                 onClick={(event) => openProject(p, true, event.currentTarget)}
                 aria-label={"Open " + p.name + " design preview"}
@@ -801,7 +923,7 @@ export default function FitbitPreview({
         ) : null}
       </main>
       {loading ? (
-        <div className={styles.previewNotice} role="status">
+        <div className={styles.srOnly} role="status">
           Loading {loading}…
         </div>
       ) : null}
