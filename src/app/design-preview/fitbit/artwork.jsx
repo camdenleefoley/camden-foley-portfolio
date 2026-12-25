@@ -1,4 +1,4 @@
-import Image from "next/image";
+import ProjectMedia from "@/app/_components/project-media";
 import styles from "./preview.module.css";
 const year = (date) => date?.slice(0, 4);
 
@@ -6,8 +6,10 @@ export default function Artwork({ project, expanded = false }) {
   return (
     <>
       <div data-protected-media className={`${styles.hero} tile-image`}>
-        <Image
+        <ProjectMedia
           src={project.heroImage.url}
+          contentType={project.heroImage.contentType}
+          controls={false}
           width={project.heroImage.width}
           height={project.heroImage.height}
           alt={project.heroImage.description || `${project.name} project`}

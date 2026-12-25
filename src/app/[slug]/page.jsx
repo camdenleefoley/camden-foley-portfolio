@@ -1,7 +1,7 @@
 import { getPage } from "@/lib/api/pages";
 import { notFound } from "next/navigation";
 
-import Image from "next/image";
+import Image from "@/app/_components/project-media";
 
 import RichText from "@/app/_components/rich-text";
 

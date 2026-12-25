@@ -95,6 +95,13 @@ export function animateTile({ from, to, host, duration = 800, onFinish }) {
     img.style.transition = "none";
     img.style.transform = "none";
   });
+  ghost.querySelectorAll("video").forEach((video, i) => {
+    const original = from.querySelectorAll("video")[i];
+    video.muted = true;
+    video.playsInline = true;
+    if (original?.currentTime) video.currentTime = original.currentTime;
+    video.play().catch(() => {});
+  });
   const lines = [".tile-title", ".tile-company", ".tile-tags"].map(
     (selector) => {
       const a = from.querySelector(selector),

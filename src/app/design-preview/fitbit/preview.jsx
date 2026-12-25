@@ -79,7 +79,10 @@ function Overview({ project, reduced }) {
               inert={!open}
               onAnimationStart={() => {
                 if (reveal.current === id)
-                  revealPanelBottom(panels.current[id], { reduced });
+                  revealPanelBottom(panels.current[id], {
+                    reduced,
+                    overview: true,
+                  });
               }}
               onAnimationComplete={() => {
                 if (reveal.current === id) {
@@ -112,8 +115,16 @@ function Gallery({ section, reduced, last = false }) {
   const prefix = useId();
   const items = section.projectSectionImagesCollection.items.filter(Boolean);
   const desktop = section.reverseDesktopImages ? [...items].reverse() : items;
+  const isFour = items.length === 4;
+  const [gridOpen, setGridOpen] = useState(false);
   const change = (direction) => {
     const next = (active + direction + items.length) % items.length;
+    if (isFour) {
+      setActive(next);
+      setGridOpen(true);
+      setExpanded(true);
+      return;
+    }
     if (expanded && next === 0)
       revealPanelBottom(panel.current, { reduced, expanded: false });
     reveal.current = next !== 0 && !expanded;
@@ -124,12 +135,16 @@ function Gallery({ section, reduced, last = false }) {
     if (expanded)
       revealPanelBottom(panel.current, { reduced, expanded: false });
     reveal.current = !expanded;
+    if (isFour) setGridOpen(!expanded);
     setExpanded((v) => !v);
-    setActive(expanded ? 0 : 1);
+    setActive(isFour ? 0 : expanded ? 0 : 1);
   };
   return (
     <section className={styles.section} aria-label={text(section.title.json)}>
-      <div data-protected-media className={styles.desktopImages}>
+      <div
+        data-protected-media
+        className={`${styles.desktopImages} ${isFour ? styles.fourImages : ""}`}
+      >
         {desktop.map((item) => (
           <div
             key={item.sys.id}
@@ -169,7 +184,7 @@ function Gallery({ section, reduced, last = false }) {
           touch.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
         }}
         onTouchEnd={(e) => {
-          if (!touch.current) return;
+          if (!touch.current || (isFour && !gridOpen)) return;
           const dx = e.changedTouches[0].clientX - touch.current.x,
             dy = e.changedTouches[0].clientY - touch.current.y;
           if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy))
@@ -177,52 +192,84 @@ function Gallery({ section, reduced, last = false }) {
           touch.current = null;
         }}
       >
-        <motion.div
-          className={styles.galleryTrack}
-          initial={false}
-          animate={{ x: `-${active * 100}%` }}
-          transition={{ duration: reduced ? 0 : 0.3, ease: "easeInOut" }}
-        >
-          {items.map((item, i) => {
-            const asset = item.mobileImage || item.desktopImage;
-            return (
-              <div
-                key={item.sys.id}
-                className={styles.mobileSlide}
-                aria-hidden={active !== i}
-                style={{
-                  aspectRatio: expanded
-                    ? `${asset.width}/${asset.height}`
-                    : "1",
-                }}
-              >
-                <ProjectMedia
-                  src={asset.url}
-                  contentType={asset.contentType}
-                  width={asset.width}
-                  height={asset.height}
-                  alt={asset.description || item.name}
-                  controls={false}
-                  sizes="100vw"
-                />
-              </div>
-            );
-          })}
-        </motion.div>
-        <button
-          className={styles.previousImage}
-          onClick={() => change(-1)}
-          aria-label="Previous image"
-        >
-          ‹
-        </button>
-        <button
-          className={styles.nextImage}
-          onClick={() => change(1)}
-          aria-label="Next image"
-        >
-          ›
-        </button>
+        {isFour && !gridOpen ? (
+          <div className={styles.mobileFourGrid}>
+            {items.map((item, index) => {
+              const asset = item.mobileImage || item.desktopImage;
+              return (
+                <button
+                  key={item.sys.id}
+                  aria-label={"Open image " + (index + 1)}
+                  onClick={() => {
+                    reveal.current = true;
+                    setActive(index);
+                    setGridOpen(true);
+                    setExpanded(true);
+                  }}
+                >
+                  <ProjectMedia
+                    src={asset.url}
+                    contentType={asset.contentType}
+                    width={asset.width}
+                    height={asset.height}
+                    alt={asset.description || item.name}
+                    controls={false}
+                    sizes="50vw"
+                  />
+                </button>
+              );
+            })}
+          </div>
+        ) : (
+          <>
+            <motion.div
+              className={styles.galleryTrack}
+              initial={false}
+              animate={{ x: `-${active * 100}%` }}
+              transition={{ duration: reduced ? 0 : 0.3, ease: "easeInOut" }}
+            >
+              {items.map((item, i) => {
+                const asset = item.mobileImage || item.desktopImage;
+                return (
+                  <div
+                    key={item.sys.id}
+                    className={styles.mobileSlide}
+                    aria-hidden={active !== i}
+                    style={{
+                      aspectRatio: expanded
+                        ? `${asset.width}/${asset.height}`
+                        : "1",
+                    }}
+                  >
+                    <ProjectMedia
+                      src={asset.url}
+                      contentType={asset.contentType}
+                      width={asset.width}
+                      height={asset.height}
+                      alt={asset.description || item.name}
+                      controls={false}
+                      sizes="100vw"
+                    />
+                  </div>
+                );
+              })}
+            </motion.div>
+            <button
+              className={styles.previousImage}
+              onClick={() => change(-1)}
+              aria-label="Previous image"
+            >
+              ‹
+            </button>
+            <button
+              className={styles.nextImage}
+              onClick={() => change(1)}
+              aria-label="Next image"
+            >
+              ›
+            </button>
+          </>
+        )}
         <span className={styles.srOnly} aria-live="polite">
           Image {active + 1} of {items.length}
         </span>
@@ -275,8 +322,20 @@ function Gallery({ section, reduced, last = false }) {
           transition={{ duration: reduced ? 0 : 0.65, ease: EASE }}
           className={styles.collapse}
         >
-          <div className={styles.descriptionCopy}>
-            <Copy document={section.description} />
+          <div
+            className={
+              styles.descriptionCopy + (isFour ? " " + styles.fourCaptions : "")
+            }
+          >
+            {isFour ? (
+              items.map((item, index) => (
+                <div key={item.sys.id} data-caption-active={index === active}>
+                  <Copy document={item.description} />
+                </div>
+              ))
+            ) : (
+              <Copy document={section.description} />
+            )}
           </div>
         </motion.div>
       </div>

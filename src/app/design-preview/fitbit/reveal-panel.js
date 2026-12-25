@@ -4,9 +4,9 @@ const scrolling = new WeakMap();
 // immediately returns control to the reader.
 export function revealPanelBottom(
   panel,
-  { reduced = false, closing = false, expanded = true } = {},
+  { reduced = false, closing = false, expanded = true, overview = false } = {},
 ) {
-  if (window.matchMedia("(min-width: 1024px)").matches) return;
+  if (overview && window.matchMedia("(min-width: 960px)").matches) return;
   const scroller = panel?.closest("#fitbit-content");
   if (!scroller || scroller.dataset.active !== "true") return;
   scrolling.get(scroller)?.();

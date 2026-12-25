@@ -16,7 +16,7 @@ export async function getDesignProject(slug) {
   if (!design) return null;
   // This author-review query deliberately excludes password/session fields.
   const result = await fetchGraphQL(
-    `query { projectCollection(where:{slug:${JSON.stringify(design.slug)}},preview:true,limit:1){items{sys{id} name slug client date tags brief{json} highlights{json} role{json} closing{json} heroImage{url width height description} sectionsCollection(limit:25){items{sys{id}}}}}}`,
+    `query { projectCollection(where:{slug:${JSON.stringify(design.slug)}},preview:true,limit:1){items{sys{id} name slug client date tags brief{json} highlights{json} role{json} closing{json} heroImage{url width height description contentType} sectionsCollection(limit:25){items{sys{id}}}}}}`,
     true,
   );
   const project = extractEntries(result, "projectCollection")?.[0];
@@ -24,7 +24,7 @@ export async function getDesignProject(slug) {
   const ids = getCollectionIds(project.sectionsCollection) || [];
   const response = ids.length
     ? await fetchGraphQL(
-        `query { projectSectionCollection(where:{sys:{id_in:${JSON.stringify(ids)}}},preview:true,limit:25){items{sys{id} title{json} subtitle description{json} reverseDesktopImages projectSectionImagesCollection(limit:10){items{sys{id} name desktopImage{url width height description contentType} mobileImage{url width height description contentType}}}}}}`,
+        `query { projectSectionCollection(where:{sys:{id_in:${JSON.stringify(ids)}}},preview:true,limit:25){items{sys{id} title{json} subtitle description{json} reverseDesktopImages projectSectionImagesCollection(limit:10){items{sys{id} name description{json} desktopImage{url width height description contentType} mobileImage{url width height description contentType}}}}}}`,
         true,
       )
     : null;
@@ -34,9 +34,9 @@ export async function getDesignProject(slug) {
   return {
     project: {
       ...project,
-      name: design.name,
-      company: design.company,
-      tags: design.tags,
+      name: project.name,
+      company: `${project.client} | ${project.date?.slice(0, 4)}`,
+      tags: project.tags,
       sectionsCollection: undefined,
     },
     sections: ids
@@ -51,7 +51,7 @@ export async function getFitbitPreview() {
   const [project, workResponse, site, infoPage] = await Promise.all([
     getProject("ndd-x-fitbit_fitness-trackers", true),
     fetchGraphQL(
-      `query { projectCollection(preview: true, limit: 100) { items { sys { id } name mobileName slug date client tags locked heroImage { url width height description } } } }`,
+      `query { projectCollection(preview: true, limit: 100) { items { sys { id } name mobileName slug date client tags locked heroImage { url width height description contentType } } } }`,
       true,
     ),
     getSite(process.env.SITE_ID),
@@ -64,7 +64,7 @@ export async function getFitbitPreview() {
     `query {
     projectSectionCollection(where: {sys: {id_in: ${JSON.stringify(ids)}}}, preview: true, limit: 25) {
       items { sys { id } title { json } subtitle description { json } reverseDesktopImages
-        projectSectionImagesCollection(limit: 10) { items { sys { id } name
+        projectSectionImagesCollection(limit: 10) { items { sys { id } name description { json }
           desktopImage { url width height description contentType }
           mobileImage { url width height description contentType }
         } }

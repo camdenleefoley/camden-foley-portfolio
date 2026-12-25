@@ -2,7 +2,7 @@
 
 import React, { useState, useContext } from "react";
 import { motion, cubicBezier, AnimatePresence } from "framer-motion";
-import Image from "next/image";
+import Image from "@/app/_components/project-media";
 
 import Slider from "react-slick";
 

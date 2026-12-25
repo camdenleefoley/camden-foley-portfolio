@@ -44,8 +44,8 @@ transition provider is bypassed only on the review route so it cannot start a
 second transition on hash-history events. Rapid navigation queues
 the latest request, and resizing safely settles the active transition.
 
-Before a production release, resolve the dependency security advisory reported by
-Next.js 16.4.3 during local verification. This preview does not change dependencies.
+The dependency security advisory has been resolved by the Next.js 16.5.3 update.
+The complete dependency audit reports zero vulnerabilities.
 
 ## Mobile refinement pass
 
@@ -107,3 +107,34 @@ inside one available viewport. Its full-portfolio divider scrolls to the fixed
 header boundary and the two sections use desktop scroll snapping. The existing
 Figma desktop Collection was updated with 24 px top padding and gaps and 300 px
 selected tiles, saved as version 2436653785044355396.
+
+## Figma content, four-photo grids, video, and security correction
+
+The earlier full-project pass reused old CMS copy. This pass synchronizes the
+approved Final-page text for all 23 completed projects into New Contentful drafts:
+names, tags, overview copy, section titles/subtitles/descriptions, closing lines,
+and four-image captions. Rich-text emphasis follows Figma. Nothing is published;
+Original is untouched. A private before-change snapshot is stored outside Git.
+
+Four-photo sections use equal square cells in a four-column desktop row and a
+2×2 mobile grid. On mobile, selecting a cell opens its image and corresponding
+caption; collapsing restores the grid. Desktop expansion shows four captions.
+Desktop gallery autoscroll is enabled while overview panels remain independent.
+Arrows use difference blending against the image. Info body copy is slightly
+smaller: 22/29 px desktop and 17/23 px mobile. At 960 px the grid moves to four
+columns and the project layout becomes desktop; 1280 px uses five columns.
+
+Shared media detects video MIME types and MP4/WebM/MOV URLs. Project heroes,
+thumbnail wrappers, collections, process slides, and image galleries can render
+native video. Ambient previews are muted, looping, and inline; playable media
+retains native controls. Actual Fitbit video replacement remains a later content
+edit. No audio or video is newly generated for this pass.
+
+Next.js and eslint-config-next are updated to 16.5.3 with compatible dependency
+security fixes. npm audit reports zero vulnerabilities. Local dependencies are
+isolated from the read-only Original backup.
+
+New Contentful media validations now accept both images and videos in project
+heroes/process slides, collection heroes, and Info media. Only these model
+capabilities were activated; no content entries were published. Social share
+images remain still images, with a branded fallback when a hero is video.

@@ -1,4 +1,4 @@
-import Image from "next/image";
+import Image from "@/app/_components/project-media";
 
 export default function CollectionThumbnail({ image, description }) {
   return (
@@ -7,6 +7,8 @@ export default function CollectionThumbnail({ image, description }) {
       <div className="md:hidden">
         <Image
           src={image.url}
+          contentType={image.contentType}
+          controls={false}
           width={image.width}
           height={image.height}
           alt={image.description || ""}
@@ -19,8 +21,12 @@ export default function CollectionThumbnail({ image, description }) {
       {/* Desktop: fill height image */}
       <div className="hidden md:block relative w-full h-full min-h-[200px]">
         <Image
-          src={image.url}
           fill
+          src={image.url}
+          contentType={image.contentType}
+          controls={false}
+          width={image.width}
+          height={image.height}
           alt={image.description || ""}
           className="object-cover"
         />
