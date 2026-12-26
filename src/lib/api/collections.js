@@ -26,7 +26,7 @@ const COLLECTION_GRAPHQL_FIELDS = `
 
 export async function getCollection(slug, isDraftMode = false) {
   const query = `query {
-        collectionCollection(where:{slug: "/${slug}"}, limit: 1, preview: ${
+        collectionCollection(where:{slug: ${JSON.stringify("/" + slug.replace(/^\/+/, ""))}}, limit: 1, preview: ${
           isDraftMode ? "true" : "false"
         }) {
           items {

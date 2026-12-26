@@ -1,3 +1,4 @@
+import { getPortfolioProject } from "@/lib/api/portfolio";
 import {
   fetchGraphQL,
   extractEntries,
@@ -9,36 +10,11 @@ import { getPage } from "@/lib/api/pages";
 import workDesign from "@/lib/work-design.json";
 
 export async function getDesignProject(slug) {
-  const design = workDesign.find(
+  const allowed = workDesign.some(
     (item) =>
-      item.slug === `/${slug.replace(/^\/+/, "")}` && !item.isPlaceholder,
+      item.slug === "/" + slug.replace(/^\/+/, "") && !item.isPlaceholder,
   );
-  if (!design) return null;
-  // One author-review request, keeping password/session fields excluded.
-  const result = await fetchGraphQL(
-    `query { projectCollection(where:{slug:${JSON.stringify(design.slug)}},preview:true,limit:1){items{
-      sys{id} name slug client date tags brief{json} highlights{json} role{json} closing{json}
-      heroImage{url width height description contentType}
-      processSlidesCollection(limit:50){items{sys{id} url width height description contentType}}
-      sectionsCollection(limit:25){items{sys{id} title{json} subtitle description{json} reverseDesktopImages
-        projectSectionImagesCollection(limit:10){items{sys{id} name description{json}
-          desktopImage{url width height description contentType} mobileImage{url width height description contentType}
-        }}
-      }}
-    }}}`,
-    true,
-  );
-  const project = extractEntries(result, "projectCollection")?.[0];
-  if (!project) return null;
-  const sections = project.sectionsCollection?.items?.filter(Boolean) || [];
-  return {
-    project: {
-      ...project,
-      company: `${project.client} | ${project.date?.slice(0, 4)}`,
-      sectionsCollection: undefined,
-    },
-    sections,
-  };
+  return allowed ? getPortfolioProject(slug, true) : null;
 }
 
 // Only the isolated design-review route reads drafts. The live routes keep using

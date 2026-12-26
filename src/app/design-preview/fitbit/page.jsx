@@ -1,13 +1,7 @@
 import { notFound } from "next/navigation";
-import { Instrument_Sans } from "next/font/google";
 import { getFitbitPreview } from "@/lib/api/design-preview";
-import FitbitPreview from "./preview";
+import PortfolioShell from "@/app/_components/portfolio/portfolio-shell";
 
-const instrument = Instrument_Sans({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  display: "swap",
-});
 export const dynamic = "force-dynamic";
 export const metadata = {
   title: "Portfolio design preview",
@@ -22,9 +16,5 @@ export default async function Page() {
   )
     notFound();
   const data = await getFitbitPreview();
-  return (
-    <div className={instrument.className}>
-      <FitbitPreview {...data} />
-    </div>
-  );
+  return <PortfolioShell {...data} review />;
 }

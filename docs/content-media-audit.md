@@ -19,7 +19,7 @@ Sources: the authorized synced Google Drive portfolio library's canonical
   unfinished Amazon placeholder artwork. Future videos remain a separate task.
 - Original file references for all 149 replaced assets were checked against the
   pre-migration snapshot and remained unchanged. Private migration records and
-  snapshots stay outside the repository. No assets or entries were published.
+  snapshots stay outside the repository. No assets or entries were published during that draft migration.
 
 ## Existing Collections
 
@@ -40,3 +40,14 @@ to a processed image; filenames/order/count match canonical Drive Process export
 with no missing or duplicate slide names. This verifies media/reference integrity,
 not a new editorial judgment of the content of every slide. No content changed
 during this read-only verification.
+
+## Release publication
+
+On 26 December 2026, the launch dependency graph published 151 referenced media
+changes and 116 entries in New, including existing password records. All 269
+reachable entries and 336 media records subsequently matched the audited source
+through the Delivery API, and all 336 media URLs responded successfully.
+All 23 completed projects are published; nine remain password-protected.
+Amazon placeholders and unreferenced drafts remain unpublished. Original was
+compared after publication and is unchanged. Private snapshots and the exact
+per-item version ledger are retained outside Git for rollback.

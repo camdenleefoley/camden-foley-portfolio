@@ -246,6 +246,49 @@ async function main() {
         count++;
       }
     }
+    // Public content uses a separate, session-gated, password-free endpoint.
+    if (locked) {
+      const apiPath =
+        "/api/portfolio/project?slug=" + encodeURIComponent(locked.slug);
+      check(
+        (await request(apiPath)).status === 403,
+        "Locked body API allowed anonymous access",
+      );
+      count++;
+      check(
+        (await request(apiPath, { headers: { Cookie: name + "=true" } }))
+          .status === 403,
+        "Forged cookie bypassed body API",
+      );
+      count++;
+      const allowed = await request(apiPath, {
+        headers: { Cookie: siteCookie },
+      });
+      const body = await allowed.json();
+      check(
+        allowed.status === 200 &&
+          body.project?.slug === locked.slug &&
+          Array.isArray(body.sections),
+        "Authorized body API failed",
+      );
+      check(
+        !JSON.stringify(body).includes("passwordsCollection") &&
+          !JSON.stringify(body).includes('"password"'),
+        "Password fields leaked in body response",
+      );
+      check(
+        allowed.headers.get("cache-control")?.includes("no-store"),
+        "Private content response was cacheable",
+      );
+      count++;
+    }
+    for (const slug of ["amazon_vista-smart-sort", "unknown-project"]) {
+      check(
+        (await request("/api/portfolio/project?slug=" + slug)).status === 404,
+        "Unpublished placeholder body exposed",
+      );
+      count++;
+    }
     const logout = await post(
       "/api/projects/clear",
       {},

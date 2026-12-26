@@ -2,7 +2,7 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import ProjectMedia from "@/app/_components/project-media";
-import styles from "./preview.module.css";
+import styles from "./portfolio.module.css";
 
 const gridCell = (index) => ({
   left: `${(index % 2) * 50.71}%`,

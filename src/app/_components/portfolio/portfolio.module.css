@@ -1794,3 +1794,87 @@
 .collectionPortfolio[data-portfolio-revealing="true"] > * {
   opacity: 0;
 }
+
+/* Shared published project locks use the same existing server sessions. */
+.tileLock {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgb(0 0 0 / 0.3);
+}
+.tileLock img {
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
+.unlockBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 110;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: color-mix(in srgb, var(--surface) 50%, transparent);
+}
+.unlockDialog {
+  width: min(100%, 350px);
+  border: 0;
+  box-shadow: inset 0 0 0 1px var(--border);
+  border-radius: 50px;
+  background: var(--surface);
+  color: var(--ink);
+}
+.unlockDialog form {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 20px;
+}
+.unlockDialog input {
+  flex: 1;
+  min-width: 0;
+  height: 60px;
+  padding: 20px;
+  border-radius: 50px;
+  font: inherit;
+  color: var(--ink);
+  background: #f0f0f0;
+}
+.unlockDialog input::placeholder {
+  color: var(--detail);
+  opacity: 1;
+}
+.unlockDialog button {
+  flex: 0 0 60px;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+}
+.unlockDialog button img {
+  display: block;
+  width: 60px;
+  height: 60px;
+}
+.unlockDialog button[data-filled="true"] img {
+  filter: invert(1);
+}
+.unlockDialog button:disabled {
+  cursor: default;
+}
+.unlockError {
+  padding: 0 30px 20px;
+  font-size: 14px;
+  line-height: 20px;
+}
+@media (prefers-color-scheme: dark) {
+  .unlockDialog input {
+    background: #222;
+  }
+  .unlockDialog button img {
+    filter: invert(1);
+  }
+  .unlockDialog button[data-filled="true"] img {
+    filter: none;
+  }
+}

@@ -6,7 +6,7 @@ import Slider from "react-slick";
 import Image from "next/image";
 import ProjectMedia from "@/app/_components/project-media";
 import ArrowLeft from "@/app/_components/arrow-left";
-import styles from "./preview.module.css";
+import styles from "./portfolio.module.css";
 
 const BOOK_DURATION = 1.022;
 const BACKDROP_DURATION = 0.3;

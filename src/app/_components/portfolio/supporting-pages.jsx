@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { cancelPageEntrance, enterPage, smoothScrollTo } from "./page-motion";
 import Image from "next/image";
 import Artwork from "./artwork";
-import styles from "./preview.module.css";
+import styles from "./portfolio.module.css";
 
 function Footer({ links }) {
   return (
@@ -89,10 +89,10 @@ export function InfoPage({ info, footerLinks }) {
   );
 }
 
-function Card({ project, onProject, onPrefetch }) {
+function Card({ project, onProject, onPrefetch, locked = false }) {
   const artwork = (
     <div className={`${styles.artwork} ${styles.workArtwork}`}>
-      <Artwork project={project} />
+      <Artwork project={project} locked={locked} />
     </div>
   );
   if (project.isPlaceholder)
@@ -114,7 +114,7 @@ function Card({ project, onProject, onPrefetch }) {
       onFocus={() => onPrefetch?.(project)}
       onTouchStart={() => onPrefetch?.(project)}
       onClick={(event) => onProject(project, true, event.currentTarget)}
-      aria-label={"Open " + project.name + " design preview"}
+      aria-label={(locked ? "Unlock " : "Open ") + project.name}
     >
       {artwork}
     </button>
@@ -128,6 +128,7 @@ export function CollectionsPage({
   onPrefetch,
   reduced,
   collection,
+  isLocked = () => false,
 }) {
   const [full, setFull] = useState(false);
   const portfolio = useRef(null);
@@ -147,12 +148,16 @@ export function CollectionsPage({
       <div className={styles.collectionLayout}>
         <div className={styles.collectionIntro} data-page-enter>
           <div className={styles.collectionEyebrow}>
-            <span>A COLLECTION FOR AMAZON</span>
+            <span>A COLLECTION FOR {collection?.companyName || "AMAZON"}</span>
             <Image
-              src="/design-preview/amazon-icon.png"
+              src={
+                collection?.slug === "/amazon" || !collection?.heroImage
+                  ? "/design-preview/amazon-icon.png"
+                  : collection.heroImage.url
+              }
               width={50}
               height={50}
-              alt="Amazon"
+              alt={collection?.companyName || "Amazon"}
               draggable={false}
             />
           </div>
@@ -166,6 +171,7 @@ export function CollectionsPage({
             <Card
               key={project.sys.id}
               project={project}
+              locked={isLocked(project)}
               onProject={onProject}
               onPrefetch={onPrefetch}
             />
@@ -237,6 +243,7 @@ export function CollectionsPage({
             <Card
               key={project.sys.id}
               project={project}
+              locked={isLocked(project)}
               onProject={onProject}
               onPrefetch={onPrefetch}
             />

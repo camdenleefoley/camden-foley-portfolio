@@ -1,8 +1,8 @@
 import ProjectMedia from "@/app/_components/project-media";
-import styles from "./preview.module.css";
+import styles from "./portfolio.module.css";
 const year = (date) => date?.slice(0, 4);
 
-export default function Artwork({ project, expanded = false }) {
+export default function Artwork({ project, expanded = false, locked = false }) {
   return (
     <>
       <div data-protected-media className={`${styles.hero} tile-image`}>
@@ -22,6 +22,17 @@ export default function Artwork({ project, expanded = false }) {
           priority={expanded}
           draggable={false}
         />
+        {locked && (
+          <span className={styles.tileLock} aria-label="Password protected">
+            <picture>
+              <source
+                media="(max-width: 959px)"
+                srcSet="/design-preview/lock-mobile.svg"
+              />
+              <img src="/design-preview/lock.svg" alt="" />
+            </picture>
+          </span>
+        )}
       </div>
       <div className={`${styles.tileText} tile-copy`}>
         {expanded ? (

@@ -1,6 +1,13 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState, useId } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useId,
+  useCallback,
+} from "react";
 import { flushSync } from "react-dom";
 import { motion, useReducedMotion } from "framer-motion";
 import Image from "next/image";
@@ -14,8 +21,9 @@ import {
 import { InfoPage, CollectionsPage } from "./supporting-pages";
 import RichText from "@/app/_components/rich-text";
 import ProjectMedia from "@/app/_components/project-media";
-import styles from "./preview.module.css";
+import styles from "./portfolio.module.css";
 import ProcessViewer from "./process-viewer";
+import UnlockDialog from "./unlock-dialog";
 import { animateTile, intersectsViewport } from "./tile-transition";
 import { revealPanelBottom } from "./reveal-panel";
 
@@ -419,14 +427,26 @@ function Gallery({ section, reduced, last = false }) {
   );
 }
 
-export default function FitbitPreview({
+export default function PortfolioShell({
   project: initialProject,
   projects,
   sections: initialSections,
   footerLinks,
   info,
   collection,
+  review = false,
+  access: initialAccess = { siteAccess: false, unlockedProjects: [] },
 }) {
+  const [access, setAccess] = useState(initialAccess);
+  const [lockTarget, setLockTarget] = useState(null);
+  const isLocked = useCallback(
+    (p) =>
+      !review &&
+      p.locked &&
+      !access.siteAccess &&
+      !access.unlockedProjects.includes(p.slug),
+    [review, access],
+  );
   const [selection, setSelection] = useState({
     project: initialProject,
     sections: initialSections,
@@ -468,6 +488,34 @@ export default function FitbitPreview({
   const navigateRef = useRef(null);
   const reduced = useReducedMotion();
 
+  const routeUrl = useCallback(
+    (kind, slug) =>
+      review
+        ? kind === "project"
+          ? "#project/" + slug.replace(/^\/+/, "")
+          : "#" + kind
+        : kind === "project"
+          ? "/projects/" +
+            slug.replace(/^\/+/, "") +
+            (collectionOrigin.current && collection
+              ? "?collection=" + encodeURIComponent(collection.slug.slice(1))
+              : "")
+          : kind === "info"
+            ? "/info"
+            : kind === "collections" && collection
+              ? "/collections" + collection.slug
+              : "/",
+    [review, collection],
+  );
+  const readRoute = useCallback(() => {
+    if (review) return location.hash || "#work";
+    if (location.pathname.startsWith("/projects/"))
+      return "#project/" + location.pathname.slice(10);
+    if (location.pathname === "/info") return "#info";
+    if (location.pathname.startsWith("/collections/")) return "#collections";
+    return "#work";
+  }, [review]);
+
   function navigate(next, writeHistory = true, returnTo = "work") {
     setProcessOpen(false);
     const returnCollection = !next && returnTo === "collections";
@@ -488,7 +536,7 @@ export default function FitbitPreview({
           history.pushState(
             { ...history.state, portfolioPreview: true },
             "",
-            "#work",
+            routeUrl("work"),
           );
         grid.current?.querySelector("h1")?.focus({ preventScroll: true });
         enterPage(grid.current, reduced);
@@ -566,13 +614,10 @@ export default function FitbitPreview({
           portfolioWorkScroll: savedWorkScroll.current,
         },
         "",
-        next
-          ? selectionRef.current.project.slug === initialProject.slug
-            ? "#fitbit"
-            : "#project/" + selectionRef.current.project.slug.slice(1)
-          : returnCollection
-            ? "#collections"
-            : "#work",
+        routeUrl(
+          next ? "project" : returnCollection ? "collections" : "work",
+          selectionRef.current.project.slug,
+        ),
       );
     const finish = () => {
       backgroundAnimation.current?.cancel();
@@ -668,35 +713,45 @@ export default function FitbitPreview({
     } else finish();
   }
 
-  async function loadProject(summary) {
-    const cached = projectCache.current.get(summary.slug);
-    if (cached) return cached;
-    if (inFlight.current.has(summary.slug))
-      return inFlight.current.get(summary.slug);
-    const pending = fetch(
-      "/api/design-preview/project?slug=" + encodeURIComponent(summary.slug),
-    )
-      .then(async (response) => {
-        if (!response.ok) throw new Error("Project unavailable");
-        const data = await response.json();
-        if (
-          data.project?.slug !== summary.slug ||
-          data.project?.sys?.id !== summary.sys.id ||
-          !data.project?.heroImage?.url ||
-          !Array.isArray(data.sections) ||
-          !data.sections.length
-        )
-          throw new Error("Project response mismatch");
-        projectCache.current.set(summary.slug, data);
-        return data;
-      })
-      .finally(() => inFlight.current.delete(summary.slug));
-    inFlight.current.set(summary.slug, pending);
-    return pending;
-  }
+  const loadProject = useCallback(
+    async (summary) => {
+      const cached = projectCache.current.get(summary.slug);
+      if (cached) return cached;
+      if (inFlight.current.has(summary.slug))
+        return inFlight.current.get(summary.slug);
+      const pending = fetch(
+        (review
+          ? "/api/design-preview/project?slug="
+          : "/api/portfolio/project?slug=") + encodeURIComponent(summary.slug),
+      )
+        .then(async (response) => {
+          if (!response.ok) {
+            const error = new Error("Project unavailable");
+            error.status = response.status;
+            throw error;
+          }
+          const data = await response.json();
+          if (
+            data.project?.slug !== summary.slug ||
+            data.project?.sys?.id !== summary.sys.id ||
+            !data.project?.heroImage?.url ||
+            !Array.isArray(data.sections) ||
+            !data.sections.length
+          )
+            throw new Error("Project response mismatch");
+          projectCache.current.set(summary.slug, data);
+          return data;
+        })
+        .finally(() => inFlight.current.delete(summary.slug));
+      inFlight.current.set(summary.slug, pending);
+      return pending;
+    },
+    [review],
+  );
 
   function prefetchProject(summary) {
-    if (summary && !summary.isPlaceholder) loadProject(summary).catch(() => {});
+    if (summary && !summary.isPlaceholder && !isLocked(summary))
+      loadProject(summary).catch(() => {});
   }
 
   async function openProject(
@@ -706,6 +761,11 @@ export default function FitbitPreview({
     initial = false,
   ) {
     if (!summary || summary.isPlaceholder) return;
+    if (isLocked(summary)) {
+      setReady(true);
+      setLockTarget({ project: summary, origin });
+      return;
+    }
     const requestId = ++projectRequest.current;
     setLoading(summary.name);
     setLoadError("");
@@ -719,6 +779,11 @@ export default function FitbitPreview({
       queued.current = null;
       collectionOrigin.current =
         Boolean(origin?.closest("#preview-support")) ||
+        Boolean(
+          initial &&
+          collection &&
+          new URLSearchParams(location.search).get("collection"),
+        ) ||
         (!origin &&
           (initial || !writeHistory) &&
           history.state?.portfolioOrigin === "collections");
@@ -756,11 +821,13 @@ export default function FitbitPreview({
         });
         projectScroll.current.scrollTop = 0;
       } else navigateRef.current(true, writeHistory);
-    } catch {
+    } catch (error) {
+      if (error.status === 403) setLockTarget({ project: summary, origin });
       if (requestId === projectRequest.current) {
         if (initial) setReady(true);
         setLoading("");
-        setLoadError("This preview could not load. Please try the tile again.");
+        if (error.status !== 403)
+          setLoadError("This project could not load. Please try again.");
       }
     }
   }
@@ -787,7 +854,7 @@ export default function FitbitPreview({
       history.pushState(
         { ...history.state, portfolioPreview: true },
         "",
-        `#${next}`,
+        routeUrl(next),
       );
     supportScroll.current.scrollTop = 0;
     enterPage(supportScroll.current, reduced);
@@ -808,19 +875,20 @@ export default function FitbitPreview({
       supportScroll.current,
       projectScroll.current?.querySelector("[data-project-body]"),
     ];
-    const initial = location.hash === "#fitbit";
+    const initialRoute = readRoute();
+    const initial = initialRoute === "#fitbit";
     view.current = initial;
     // Read the browser-only hash before paint to avoid flashing the wrong view.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setOpen(initial);
-    const initialSupport = ["#info", "#collections"].includes(location.hash)
-      ? location.hash.slice(1)
+    const initialSupport = ["#info", "#collections"].includes(initialRoute)
+      ? initialRoute.slice(1)
       : null;
     support.current = initialSupport;
     setSupportPage(initialSupport);
     setSupportContent(initialSupport);
-    const initialSlug = location.hash.startsWith("#project/")
-      ? "/" + decodeURIComponent(location.hash.slice(9))
+    const initialSlug = initialRoute.startsWith("#project/")
+      ? "/" + decodeURIComponent(initialRoute.slice(9))
       : null;
     const initialSummary = initialSlug
       ? projects.find((p) => p.slug === initialSlug && !p.isPlaceholder)
@@ -831,23 +899,24 @@ export default function FitbitPreview({
     history.replaceState(
       { ...history.state, portfolioPreview: true },
       "",
-      location.hash || "#work",
+      review ? location.hash || "#work" : location.pathname + location.search,
     );
     const pop = (event) => {
-      if (!location.pathname.startsWith("/design-preview/")) return;
+      if (review && !location.pathname.startsWith("/design-preview/")) return;
+      const currentRoute = readRoute();
       if (event?.state?.portfolioPreview) event.stopImmediatePropagation();
-      if (location.hash === "#collections" && view.current)
+      if (currentRoute === "#collections" && view.current)
         navigateRef.current(false, false, "collections");
-      else if (["#info", "#collections"].includes(location.hash))
-        supportNavigate.current(location.hash.slice(1), false);
-      else if (location.hash.startsWith("#project/"))
+      else if (["#info", "#collections"].includes(currentRoute))
+        supportNavigate.current(currentRoute.slice(1), false);
+      else if (currentRoute.startsWith("#project/"))
         openProjectRef.current(
           projects.find(
-            (p) => p.slug === "/" + decodeURIComponent(location.hash.slice(9)),
+            (p) => p.slug === "/" + decodeURIComponent(currentRoute.slice(9)),
           ),
           false,
         );
-      else if (location.hash === "#fitbit")
+      else if (currentRoute === "#fitbit")
         openProjectRef.current(
           projects.find((p) => p.slug === initialProject.slug),
           false,
@@ -874,7 +943,7 @@ export default function FitbitPreview({
       history.scrollRestoration = previousRestoration;
       window.removeEventListener("resize", resized);
     };
-  }, [initialProject.slug, projects]);
+  }, [initialProject.slug, projects, readRoute, review, routeUrl]);
 
   useLayoutEffect(() => {
     if (!ready) return;
@@ -918,7 +987,7 @@ export default function FitbitPreview({
             seen.add(slug);
             observer.unobserve(entry.target);
             const summary = projects.find((project) => project.slug === slug);
-            if (summary) queue.push(summary);
+            if (summary && !isLocked(summary)) queue.push(summary);
           }
         drain();
       },
@@ -932,7 +1001,7 @@ export default function FitbitPreview({
       observer.disconnect();
     };
     // Cache and pending requests live in refs; this observer follows the stable tile list.
-  }, [ready, projects]);
+  }, [ready, projects, isLocked, loadProject]);
 
   return (
     <div
@@ -1040,7 +1109,7 @@ export default function FitbitPreview({
                 aria-label={p.name + " — unpublished placeholder"}
               >
                 <div className={styles.artwork + " " + styles.workArtwork}>
-                  <Artwork project={p} />
+                  <Artwork project={p} locked={isLocked(p)} />
                 </div>
               </article>
             ) : (
@@ -1056,13 +1125,17 @@ export default function FitbitPreview({
                 aria-busy={loading === p.name}
                 ref={p.sys.id === project.sys.id ? tile : undefined}
                 onClick={(event) => openProject(p, true, event.currentTarget)}
-                aria-label={"Open " + p.name + " design preview"}
+                aria-label={
+                  (isLocked(p) ? "Unlock " : "Open ") +
+                  p.name +
+                  (review ? " design preview" : "")
+                }
               >
                 <div
                   ref={p.sys.id === project.sys.id ? workArtwork : undefined}
                   className={styles.artwork + " " + styles.workArtwork}
                 >
-                  <Artwork project={p} />
+                  <Artwork project={p} locked={isLocked(p)} />
                 </div>
               </button>
             ),
@@ -1148,7 +1221,9 @@ export default function FitbitPreview({
         inert={!supportPage}
         aria-hidden={!supportPage}
         aria-label={
-          supportPage === "collections" ? "Amazon collection" : "About Camden"
+          supportPage === "collections"
+            ? (collection?.companyName || "Portfolio") + " collection"
+            : "About Camden"
         }
       >
         {supportContent === "info" ? (
@@ -1160,11 +1235,27 @@ export default function FitbitPreview({
             footerLinks={footerLinks}
             reduced={reduced}
             collection={collection}
+            isLocked={isLocked}
             onPrefetch={prefetchProject}
             onProject={openProject}
           />
         ) : null}
       </main>
+      {lockTarget && (
+        <UnlockDialog
+          project={lockTarget.project}
+          reduced={reduced}
+          onClose={() => setLockTarget(null)}
+          onUnlocked={(nextAccess) => {
+            const target = lockTarget;
+            flushSync(() => {
+              setAccess(nextAccess);
+              setLockTarget(null);
+            });
+            openProjectRef.current(target.project, true, target.origin);
+          }}
+        />
+      )}
       <ProcessViewer
         key={project.sys.id}
         open={processOpen}

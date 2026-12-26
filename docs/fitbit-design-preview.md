@@ -44,14 +44,14 @@ sessions. Do not create anonymous sharing links to bypass this boundary.
 | Location                                             | Responsibility                                    |
 | ---------------------------------------------------- | ------------------------------------------------- |
 | `src/app/design-preview/fitbit/page.jsx`             | Guarded review entry point                        |
-| `src/app/design-preview/fitbit/preview.jsx`          | Navigation, project state, overview and galleries |
-| `src/app/design-preview/fitbit/supporting-pages.jsx` | Info and Collections                              |
-| `src/app/design-preview/fitbit/artwork.jsx`          | Shared project artwork                            |
-| `src/app/design-preview/fitbit/four-image-stage.jsx` | Masked mobile four-image expansion and carousel   |
-| `src/app/design-preview/fitbit/process-viewer.jsx`   | Desktop Process overlay using existing CMS slides |
-| `src/app/design-preview/fitbit/page-motion.js`       | Shared entrances and interruptible scrolling      |
-| `src/app/design-preview/fitbit/tile-transition.js`   | Measured tile overlay and text layers             |
-| `src/app/design-preview/fitbit/reveal-panel.js`      | Expansion/collapse scroll geometry                |
+| `src/app/_components/portfolio/portfolio-shell.jsx`  | Navigation, project state, overview and galleries |
+| `src/app/_components/portfolio/supporting-pages.jsx` | Info and Collections                              |
+| `src/app/_components/portfolio/artwork.jsx`          | Shared project artwork                            |
+| `src/app/_components/portfolio/four-image-stage.jsx` | Masked mobile four-image expansion and carousel   |
+| `src/app/_components/portfolio/process-viewer.jsx`   | Desktop Process overlay using existing CMS slides |
+| `src/app/_components/portfolio/page-motion.js`       | Shared entrances and interruptible scrolling      |
+| `src/app/_components/portfolio/tile-transition.js`   | Measured tile overlay and text layers             |
+| `src/app/_components/portfolio/reveal-panel.js`      | Expansion/collapse scroll geometry                |
 | `src/lib/api/design-preview.js`                      | Password-free draft queries and mapping           |
 | `src/lib/work-design.json`                           | Work ordering and unfinished flags                |
 
@@ -110,9 +110,9 @@ sections before replacing the selection. Hero media is keyed by asset URL to
 avoid reusing a previous project's decoded image. Desktop copyright is 10/12px,
 matching the existing Figma design; mobile remains 10/16px.
 
-The public website's existing published-content checks and seven currently
-published locked-project flags are unchanged. The unlocked review does not verify
-that the redesigned public lock UI is integrated; that is still a release gate.
+The public routes now reuse the shared renderer with published content and the
+existing server access checks. Nine published completed projects are protected;
+the author-review route remains intentionally unlocked and production-disabled.
 See [figma-audit.md](figma-audit.md) for the file-organization audit scope.
 
 ## Process and media review
@@ -146,3 +146,7 @@ Process entrance and exit share a 1.022-second duration with reversed easing.
 The closing backdrop fades only during the final 300ms, preserving the visible
 exit instead of hiding it early. The closing slogan uses the intended 600 weight,
 including rich-text bold spans; its line box is vertically centered on the 50px button.
+
+Public release integration and verification are recorded in [launch-checklist.md](launch-checklist.md).
+The live order comes from existing Contentful displayOrder/isPlaceholder fields.
+Review JSON remains only an author-review allowlist; it is not the public content source.

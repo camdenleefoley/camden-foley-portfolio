@@ -51,3 +51,20 @@ slogan; opening uses MOVE_IN toward TOP with Gentle easing over approximately
 The website additionally uses a 30% white scrim in dark mode and synchronized 400ms
 slide/control transitions. Native overlay-background settings are read-only in
 the connected API; no duplicate overlay frames were created to simulate them.
+
+## Launch pass
+
+A fresh check of eight main Final Work/Info/Collections screens resolved all 286
+component-instance links with none missing. Final has no duplicate top-level
+type/name pairs and its archive remains intact. Representative Work, Info,
+Collections and project desktop/mobile text inventories use Instrument Sans for
+the site; the Roboto text in desktop frames is browser chrome. The public shared
+renderer uses Instrument Sans 400/500/600/700, preserves responsive typography,
+and passed browser checks at 402/768/960/1440/1728px. The correct 600-weight
+closing slogan, 500-weight Process button, 143×50px button alignment, and matched
+Process timing carry through unchanged from the approved preview.
+
+The public lock glyph and submit control reuse exact exported Figma SVGs at
+their intrinsic dimensions. No new Figma frames, copies, flattened screens,
+or timeline changes were created during launch preparation. The audit does not
+claim every historical archive prototype was replayed or every physical device tested.
