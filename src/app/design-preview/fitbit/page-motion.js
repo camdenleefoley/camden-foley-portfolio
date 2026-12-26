@@ -2,8 +2,9 @@ const entrances = new WeakMap();
 
 // A shared, restrained content entrance; it never moves the measured tile overlay.
 export function enterPage(root, reduced = false) {
-  if (!root || reduced) return;
+  if (!root) return;
   entrances.get(root)?.forEach((animation) => animation.cancel());
+  if (reduced) return;
   const viewport = root.getBoundingClientRect();
   const elements = [...root.querySelectorAll("[data-page-enter]")].filter(
     (element) => {
@@ -16,12 +17,12 @@ export function enterPage(root, reduced = false) {
   const animations = elements.map((element, index) =>
     element.animate(
       [
-        { opacity: 0, transform: "translateY(20px)" },
+        { opacity: 0, transform: "translateY(36px)" },
         { opacity: 1, transform: "translateY(0)" },
       ],
       {
-        duration: 500,
-        delay: Math.min(index * 25, 175),
+        duration: 750,
+        delay: Math.min(index * 35, 245),
         easing: "cubic-bezier(0.22, 1, 0.36, 1)",
         fill: "both",
       },
@@ -58,11 +59,18 @@ export function smoothScrollTo(scroller, target, reduced = false) {
   let frame;
   const cancel = () => {
     cancelAnimationFrame(frame);
+    ["wheel", "touchstart", "pointerdown", "keydown"].forEach((type) =>
+      scroller.removeEventListener(type, cancel),
+    );
     scroller.style.scrollSnapType = previousSnap;
     delete scroller.dataset.snapAnimating;
     if (scrolls.get(scroller) === cancel) scrolls.delete(scroller);
   };
   scrolls.set(scroller, cancel);
+  const inputs = ["wheel", "touchstart", "pointerdown", "keydown"];
+  inputs.forEach((type) =>
+    scroller.addEventListener(type, cancel, { passive: true }),
+  );
   const started = performance.now();
   const step = (now) => {
     const progress = reduced ? 1 : Math.min(1, (now - started) / 700);

@@ -24,6 +24,14 @@ const fullCell = {
   borderRadius: "25px",
 };
 
+const gridTransform = (index) => ({
+  x: `${(index % 2) * 50.71}%`,
+  y: `${Math.floor(index / 2) * 50.71}%`,
+  scale: 0.4929,
+  borderRadius: "25px",
+});
+const fullTransform = { x: "0%", y: "0%", scale: 1, borderRadius: "25px" };
+
 export default function FourImageStage({
   items,
   active,
@@ -76,24 +84,29 @@ export default function FourImageStage({
           <motion.button
             key={active}
             className={styles.fourCell}
+            style={{
+              ...fullCell,
+              transformOrigin: "0 0",
+              willChange: "transform",
+            }}
             data-expanded-image
             data-slide-index={active}
             aria-label={`Close image ${active + 1}`}
             initial={
               fromGrid
-                ? gridCell(active)
-                : { ...fullCell, left: `${direction * 102.27}%` }
+                ? gridTransform(active)
+                : { ...fullTransform, x: `${direction * 102.27}%` }
             }
-            animate={fullCell}
+            animate={fullTransform}
             custom={{ closing: !open, direction }}
             variants={{
               exit: ({ closing, direction: travel }) =>
                 closing
-                  ? gridCell(active)
-                  : { ...fullCell, left: `${-travel * 102.27}%` },
+                  ? gridTransform(active)
+                  : { ...fullTransform, x: `${-travel * 102.27}%` },
             }}
             exit="exit"
-            transition={{ duration: reduced ? 0 : 0.55, ease: "easeInOut" }}
+            transition={{ duration: reduced ? 0 : 0.5, ease: "easeInOut" }}
             onClick={onClose}
           >
             {media(items[active])}

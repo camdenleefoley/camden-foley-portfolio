@@ -1251,7 +1251,7 @@
     max-width: 1000px;
   }
   .supportScroll:has(.collectionLayout) {
-    scroll-snap-type: y mandatory;
+    scroll-snap-type: y proximity;
     scroll-padding-top: 0;
   }
   .collectionLayout,
@@ -1547,18 +1547,18 @@
 }
 /* Collection source spacing, including a real, shared divider anchor. */
 .supportScroll:has(.collectionLayout) {
-  scroll-snap-type: y mandatory;
+  scroll-snap-type: y proximity;
   scroll-padding-top: 0;
 }
 .collectionLayout {
   scroll-snap-align: start;
-  scroll-snap-stop: always;
+  scroll-snap-stop: normal;
 }
 .collectionPortfolio {
   --divider-space: 100px;
   padding-top: var(--divider-space);
   scroll-snap-align: start;
-  scroll-snap-stop: always;
+  scroll-snap-stop: normal;
   scroll-margin-top: calc(-1 * (var(--divider-space) + 1px));
 }
 .collectionPortfolio::before {

@@ -66,18 +66,47 @@ export function revealPanelBottom(
     if (expanded) {
       const section = panel.closest("section") || panel;
       const box = section.getBoundingClientRect();
-      const viewTop = scroller.getBoundingClientRect().top;
+      const viewTop = Math.max(
+        scroller.getBoundingClientRect().top,
+        viewport?.offsetTop || 0,
+      );
       const visible = bottom - viewTop + 16;
       const closingExtra = closing
         ? Math.max(0, anchor.getBoundingClientRect().bottom - box.bottom)
         : 0;
       const finalHeight = box.height + remaining + closingExtra;
+      // Switching accordions also collapses the preceding item. Measure its
+      // remaining height so the final target does not use a stale panel top.
+      const shrinkingAbove = overview
+        ? [...panel.parentElement.children]
+            .slice(0, [...panel.parentElement.children].indexOf(panel))
+            .reduce((sum, item) => {
+              const heading = item.querySelector("button[aria-expanded]");
+              const copy = item.querySelector("[data-expanding-copy]");
+              return (
+                sum +
+                (heading?.getAttribute("aria-expanded") === "false"
+                  ? copy?.getBoundingClientRect().height || 0
+                  : 0)
+              );
+            }, 0)
+        : 0;
       // Center compact sections; longer sections prioritize readable text and
       // the closing slogan rather than trying to center an oversized image.
       if (finalHeight <= visible - 32) {
         const target =
-          scroller.scrollTop + box.top - viewTop - (visible - finalHeight) / 2;
+          scroller.scrollTop +
+          box.top -
+          shrinkingAbove -
+          viewTop -
+          (visible - finalHeight) / 2;
         distance = Math.max(0, target) - scroller.scrollTop;
+      } else if (overview) {
+        distance =
+          Math.max(
+            0,
+            scroller.scrollTop + box.top - shrinkingAbove - viewTop - 16,
+          ) - scroller.scrollTop;
       }
     }
     if (!expanded) distance = collapseTarget - initialTop;

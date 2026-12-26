@@ -435,6 +435,7 @@ export default function FitbitPreview({
   const [supportPage, setSupportPage] = useState(null);
   const [supportContent, setSupportContent] = useState(null);
   const originTile = useRef(null);
+  const collectionOrigin = useRef(false);
   const support = useRef(null);
   const supportScroll = useRef(null);
   const supportNavigate = useRef(null);
@@ -488,7 +489,19 @@ export default function FitbitPreview({
     if (next) {
       savedWorkScroll.current = grid.current.scrollTop;
       projectScroll.current.scrollTop = 0;
-    } else grid.current.scrollTop = savedWorkScroll.current;
+    } else {
+      grid.current.scrollTop = savedWorkScroll.current;
+      // A Collection card has a separate scroll container. Bring the matching
+      // main Work card into view before measuring its return destination.
+      if (collectionOrigin.current && destination) {
+        const box = destination.getBoundingClientRect();
+        const viewport = grid.current.getBoundingClientRect();
+        grid.current.scrollTop +=
+          box.top -
+          viewport.top -
+          Math.max(20, (viewport.height - box.height) / 2);
+      }
+    }
     const shouldExpand =
       !reduced && intersectsViewport(source) && intersectsViewport(destination);
     running.current = true;
@@ -610,6 +623,7 @@ export default function FitbitPreview({
       const data = await loadProject(summary);
       if (!mounted.current || requestId !== projectRequest.current) return;
       originTile.current = origin;
+      collectionOrigin.current = Boolean(origin?.closest("#preview-support"));
       selectionRef.current = data;
       flushSync(() => {
         setSelection(data);
