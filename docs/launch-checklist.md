@@ -1,0 +1,60 @@
+# Portfolio release — 26 December 2026
+
+## Release scope
+
+The approved shared interface is in `src/app/_components/portfolio`; Work, Info,
+project pages, all five existing Collection routes, and the protected author-review
+route reuse it. Public pages read published Delivery API data; signed draft mode
+is explicit. Review-only draft endpoints remain disabled on Production.
+
+The public body API checks each project's lock on the server before returning
+sections or Process slides. No password fields reach client props or body responses.
+Existing bounded, signed, HttpOnly site/project sessions and password values remain.
+A successful unlock refreshes safe access flags and opens the same shared tile flow.
+
+## Pre-release evidence
+
+- Original Drive source ZIP and repository bundle match their saved SHA256 manifest.
+- Private before-release Management and Delivery snapshots, schema, ordered
+  publication plan, and per-item publication ledger are recorded outside Git.
+- Original entries and assets were compared after New publication and are unchanged.
+- 151 referenced media changes and 116 entries were published in New, dependency-first,
+  using exact version checks. All 269 reachable entries and 336 media records match
+  the audited source. All 336 media URLs resolve. Unreferenced drafts were preserved.
+- Delivery contains 23 completed projects, nine protected. All nine resolve their
+  existing password records; six Amazon placeholders remain unpublished.
+- Approved project ordering is in existing Contentful displayOrder/isPlaceholder
+  fields. The public renderer uses these fields rather than review JSON order.
+- All 18 nonempty Process decks match canonical Drive slide order/count, totaling
+  414 references across reused decks. No replacement content entries were created.
+- Figma main screens have 286 valid component links, no missing links, and no
+  duplicate top-level Final names. Archives and user-fixed playback were preserved.
+  Site typography is Instrument Sans; Roboto in desktop references belongs to browser chrome.
+- Production dependency audit: zero reported vulnerabilities. Build, lint, six
+  session tests, and 24 built-app checks passed, including real project-password
+  login, private body API access, forged-cookie rejection, draft guard, and revalidation.
+
+## Staged release and rollback
+
+Keep custom-domain assignment paused while the production-branch build is staged.
+Verify the resulting Vercel deployment is READY on the correct project/team, uses
+Node 24 and the New content environment, and has working production authentication.
+Promote the tested production deployment, then restore automatic domain assignment.
+Check the custom domain, Collections, project locks, Info, media and refresh delivery.
+
+Prior production deployment: `dpl_74r5e25sC5icfH1KZ11nxJwBstVr`.
+Prior production Git: `b2ea564b39baeb5ee2dc2b2ee99fd2d9ef3c39a2`.
+Original backup Git: `9af3e64f7d284dd74e850aebe98c6ebf751d526a`.
+
+If public checks fail materially, restore the prior production deployment. Code
+rollback does not restore content automatically: use the saved published-content
+snapshots/version records as needed, without altering Original. Never commit the
+private snapshots, credentials, browser sessions, or password-bearing test data.
+
+## Intentional boundaries
+
+Amazon placeholders remain unpublished. The later proposed replacement Info copy
+remains unapplied: this release keeps the text approved in the preview and Figma.
+New photos or Fitbit videos not supplied for this release are separate content work.
+Actual-device Safari review is supplied by the user's approved mobile review;
+automated browser checks do not substitute for every physical device.

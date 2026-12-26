@@ -1,6 +1,10 @@
 import Image from "next/image";
 
-const isVideo = (contentType) => Boolean(contentType?.startsWith("video/"));
+const isVideo = (contentType, src) =>
+  Boolean(
+    contentType?.startsWith("video/") ||
+    /\.(mp4|webm|mov)(?:$|[?#])/i.test(src || ""),
+  );
 
 // Renders a project section image, or a native <video> in its place when the
 // Contentful asset's content type is a video (e.g. mp4). `controls` toggles
@@ -16,15 +20,26 @@ export default function ProjectMedia({
   className,
   priority,
   sizes,
+  fill = false,
   controls = true,
 }) {
-  if (isVideo(contentType)) {
+  if (isVideo(contentType, src)) {
     return (
       <video
         src={src}
         width={width}
         height={height}
-        style={style}
+        style={
+          fill
+            ? {
+                position: "absolute",
+                inset: 0,
+                width: "100%",
+                height: "100%",
+                ...style,
+              }
+            : style
+        }
         className={className}
         controls={controls}
         autoPlay={!controls}
@@ -32,6 +47,8 @@ export default function ProjectMedia({
         loop={!controls}
         playsInline
         preload="metadata"
+        controlsList="nodownload"
+        disablePictureInPicture={!controls}
         aria-label={alt || undefined}
       />
     );
@@ -40,13 +57,15 @@ export default function ProjectMedia({
   return (
     <Image
       src={src}
-      width={width}
-      height={height}
+      width={fill ? undefined : width}
+      height={fill ? undefined : height}
+      fill={fill}
       alt={alt || ""}
       style={style}
       className={className}
       priority={priority}
       sizes={sizes}
+      draggable={false}
     />
   );
 }

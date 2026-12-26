@@ -23,6 +23,8 @@ export default function Header({ pages }) {
   } else if (pathname.includes("/collections")) {
     rootPath = pathname;
   }
+  if (pathname?.startsWith("/design-preview/")) return null;
+
   return (
     <div
       className={clsx(
