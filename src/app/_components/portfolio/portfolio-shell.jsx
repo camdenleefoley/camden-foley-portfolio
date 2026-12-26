@@ -435,6 +435,7 @@ export default function PortfolioShell({
   info,
   collection,
   review = false,
+  siteTitle = "Camden Foley Design",
   access: initialAccess = { siteAccess: false, unlockedProjects: [] },
 }) {
   const [access, setAccess] = useState(initialAccess);
@@ -959,6 +960,27 @@ export default function PortfolioShell({
         { viewportRoot: projectScroll.current },
       );
   }, [ready, reduced]);
+
+  useEffect(() => {
+    if (review || !ready) return;
+    const title =
+      supportPage === "info"
+        ? "Info"
+        : supportPage === "collections"
+          ? collection?.name || "Collection"
+          : open
+            ? project.name
+            : "Work";
+    document.title = title + " | " + siteTitle;
+  }, [
+    review,
+    ready,
+    supportPage,
+    open,
+    project.name,
+    collection?.name,
+    siteTitle,
+  ]);
 
   useEffect(() => {
     if (!ready) return;

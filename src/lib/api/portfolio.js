@@ -33,7 +33,7 @@ export async function getPortfolioProject(slug, preview = false) {
         desktopImage{url width height description contentType} mobileImage{url width height description contentType}}}}}
   }}}`,
     preview,
-    ["projects", "sections"],
+    ["projects", "projectSections"],
   );
   const project = extractEntries(r, "projectCollection")?.[0];
   if (!project || project.isPlaceholder) return null;
@@ -79,6 +79,7 @@ export async function getPortfolioData({ slug, collectionSlug } = {}) {
   if (!selection) return null;
   return {
     ...selection,
+    siteTitle: site.title,
     projects,
     info: infoPage?.sectionsCollection?.items?.[0],
     collection: collection

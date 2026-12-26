@@ -1,4 +1,5 @@
 import { ImageResponse } from "next/og";
+import { notFound } from "next/navigation";
 
 import { getProject } from "@/lib/api/projects";
 
@@ -15,6 +16,7 @@ export const contentType = "image/png";
 export default async function OpenGraphImage({ params }) {
   const { slug } = await params;
   const project = await getProject(slug);
+  if (!project?.heroImage) notFound();
   const { heroImage } = project;
   const isVideo =
     heroImage.contentType?.startsWith("video/") ||
