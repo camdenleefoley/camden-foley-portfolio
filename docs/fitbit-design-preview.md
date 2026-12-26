@@ -133,7 +133,7 @@ See [content-media-audit.md](content-media-audit.md) for the draft media migrati
 and [figma-audit.md](figma-audit.md) for the confirmed playback correction and audit scope.
 
 The Process button shares the slogan row on desktop (143×50px, 16px Medium),
-with a 12px gap and centered alignment. Dark mode uses a white 60% backdrop;
+with a 12px gap and centered alignment. Dark mode uses a white 30% backdrop;
 light mode retains the black 75% backdrop. The image, side controls, and dots
 begin their 400ms transition together rather than updating after the fade.
 
@@ -141,3 +141,8 @@ Collections Portfolio is held invisible during the guided scroll, then its
 heading and visible cards use the shared Work entrance. User interruption also
 reveals the content; reduced motion skips the entrance. Placeholder cards use
 the same markers, and free scrolling remains available.
+
+Process entrance and exit share a 1.022-second duration with reversed easing.
+The closing backdrop fades only during the final 300ms, preserving the visible
+exit instead of hiding it early. The closing slogan uses the intended 600 weight,
+including rich-text bold spans; its line box is vertically centered on the 50px button.

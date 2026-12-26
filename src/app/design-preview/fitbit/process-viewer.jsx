@@ -8,6 +8,11 @@ import ProjectMedia from "@/app/_components/project-media";
 import ArrowLeft from "@/app/_components/arrow-left";
 import styles from "./preview.module.css";
 
+const BOOK_DURATION = 1.022;
+const BACKDROP_DURATION = 0.3;
+const BOOK_ENTER_EASE = [0.22, 1, 0.36, 1];
+const BOOK_EXIT_EASE = [0.64, 0, 0.78, 0];
+
 function ProcessArrow({
   onClick,
   currentSlide = 0,
@@ -86,8 +91,14 @@ export default function ProcessViewer({
           className={styles.processBackdrop}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: reduced ? 0 : 0.3 }}
+          exit={{
+            opacity: 0,
+            transition: {
+              duration: reduced ? 0 : BACKDROP_DURATION,
+              delay: reduced ? 0 : BOOK_DURATION - BACKDROP_DURATION,
+            },
+          }}
+          transition={{ duration: reduced ? 0 : BACKDROP_DURATION }}
           onClick={onClose}
         >
           <motion.div
@@ -100,10 +111,16 @@ export default function ProcessViewer({
             data-reduced={reduced}
             initial={reduced ? false : { y: "calc(50dvh + 50%)" }}
             animate={{ y: 0 }}
-            exit={{ y: reduced ? 0 : "calc(50dvh + 50%)" }}
+            exit={{
+              y: reduced ? 0 : "calc(50dvh + 50%)",
+              transition: {
+                duration: reduced ? 0 : BOOK_DURATION,
+                ease: BOOK_EXIT_EASE,
+              },
+            }}
             transition={{
-              duration: reduced ? 0 : 1.022,
-              ease: [0.22, 1, 0.36, 1],
+              duration: reduced ? 0 : BOOK_DURATION,
+              ease: BOOK_ENTER_EASE,
             }}
             onClick={(event) => event.stopPropagation()}
           >

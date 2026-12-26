@@ -48,6 +48,6 @@ The Process closing row and its existing prototype interaction were re-read:
 143×50px button, 16/20px Medium typography, 12px gap beside the vertically centered
 slogan; opening uses MOVE_IN toward TOP with Gentle easing over approximately
 1.022 seconds. Website alignment and opening motion now follow that reference.
-The website additionally uses a light scrim in dark mode and synchronized 400ms
+The website additionally uses a 30% white scrim in dark mode and synchronized 400ms
 slide/control transitions. Native overlay-background settings are read-only in
 the connected API; no duplicate overlay frames were created to simulate them.

@@ -349,6 +349,9 @@
 .closing {
   padding: 0;
 }
+.closing .bold {
+  font-weight: 600;
+}
 .closing .paragraph {
   font-size: 24px;
   line-height: 30px;
@@ -1776,7 +1779,7 @@
 /* Match the page theme while keeping the black Process cover distinguishable. */
 @media (prefers-color-scheme: dark) {
   .processBackdrop {
-    background: rgb(255 255 255 / 0.6);
+    background: rgb(255 255 255 / 0.3);
   }
 }
 .processArrow img,
