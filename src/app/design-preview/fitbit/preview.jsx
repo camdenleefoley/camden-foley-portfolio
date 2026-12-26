@@ -440,6 +440,8 @@ export default function FitbitPreview({
   const [supportContent, setSupportContent] = useState(null);
   const originTile = useRef(null);
   const collectionOrigin = useRef(false);
+  const collectionTile = useRef(null);
+  const savedCollectionScroll = useRef(0);
   const support = useRef(null);
   const supportScroll = useRef(null);
   const supportNavigate = useRef(null);
@@ -460,8 +462,11 @@ export default function FitbitPreview({
   const navigateRef = useRef(null);
   const reduced = useReducedMotion();
 
-  function navigate(next, writeHistory = true) {
+  function navigate(next, writeHistory = true, returnTo = "work") {
+    const returnCollection = !next && returnTo === "collections";
+    const openingFromCollection = next && support.current === "collections";
     if (!next) {
+      setReady(true);
       projectRequest.current++;
       setLoading("");
     }
@@ -481,7 +486,7 @@ export default function FitbitPreview({
       }
     }
     if (running.current) {
-      queued.current = { next, writeHistory };
+      queued.current = { next, writeHistory, returnTo };
       return;
     }
     if (next === view.current) return;
@@ -489,10 +494,35 @@ export default function FitbitPreview({
       ? originTile.current?.querySelector(".tile-image")?.parentElement ||
         workArtwork.current
       : projectArtwork.current;
-    const destination = next ? projectArtwork.current : workArtwork.current;
+    if (returnCollection && supportContent !== "collections")
+      flushSync(() => setSupportContent("collections"));
+    const returnTile = returnCollection
+      ? collectionTile.current?.isConnected
+        ? collectionTile.current
+        : [
+            ...(supportScroll.current?.querySelectorAll(
+              "[data-project-slug]",
+            ) || []),
+          ].find(
+            (node) =>
+              node.dataset.projectSlug === selectionRef.current.project.slug,
+          )
+      : tile.current;
+    const destination = next
+      ? projectArtwork.current
+      : returnCollection
+        ? returnTile?.querySelector(".tile-image")?.parentElement
+        : workArtwork.current;
+    const destinationRoot = next
+      ? projectScroll.current
+      : returnCollection
+        ? supportScroll.current
+        : grid.current;
     if (next) {
       savedWorkScroll.current = grid.current.scrollTop;
       projectScroll.current.scrollTop = 0;
+    } else if (returnCollection) {
+      supportScroll.current.scrollTop = savedCollectionScroll.current;
     } else {
       grid.current.scrollTop = savedWorkScroll.current;
       // A Collection card has a separate scroll container. Bring the matching
@@ -510,19 +540,29 @@ export default function FitbitPreview({
       !reduced && intersectsViewport(source) && intersectsViewport(destination);
     running.current = true;
     view.current = next;
+    support.current = returnCollection ? "collections" : null;
     flushSync(() => {
+      setSupportPage(returnCollection ? "collections" : null);
       setOpen(next);
       setBusy(true);
     });
     if (writeHistory)
       history.pushState(
-        { ...history.state, portfolioPreview: true },
+        {
+          ...history.state,
+          portfolioPreview: true,
+          portfolioOrigin: collectionOrigin.current ? "collections" : "work",
+          portfolioCollectionScroll: savedCollectionScroll.current,
+          portfolioWorkScroll: savedWorkScroll.current,
+        },
         "",
         next
           ? selectionRef.current.project.slug === initialProject.slug
             ? "#fitbit"
             : "#project/" + selectionRef.current.project.slug.slice(1)
-          : "#work",
+          : returnCollection
+            ? "#collections"
+            : "#work",
       );
     const finish = () => {
       backgroundAnimation.current?.cancel();
@@ -535,20 +575,24 @@ export default function FitbitPreview({
       const pending = queued.current;
       queued.current = null;
       if (pending && pending.next !== view.current) {
-        navigateRef.current(pending.next, pending.writeHistory);
+        navigateRef.current(
+          pending.next,
+          pending.writeHistory,
+          pending.returnTo,
+        );
         return;
       }
       if (next)
         projectScroll.current
           ?.querySelector("[data-preview-title]")
           ?.focus({ preventScroll: true });
-      else tile.current?.focus({ preventScroll: true });
+      else returnTile?.focus({ preventScroll: true });
     };
     if (shouldExpand) {
       const duration = tileTravelDuration(source, destination);
       // Hide the destination's surroundings behind the moving tile, then
       // reveal them late so the overlay never appears pasted over a full page.
-      const background = next ? projectScroll.current : grid.current;
+      const background = destinationRoot;
       const backgroundReveal = background.animate(
         [
           { opacity: 0, offset: 0 },
@@ -571,8 +615,12 @@ export default function FitbitPreview({
       });
     } else if (!reduced) {
       // Figma uses a dissolve when the returning mobile tile is off screen.
-      const target = next ? projectScroll.current : grid.current;
-      const source = next ? grid.current : projectScroll.current;
+      const target = destinationRoot;
+      const source = next
+        ? openingFromCollection
+          ? supportScroll.current
+          : grid.current
+        : projectScroll.current;
       source.style.visibility = "visible";
       const options = { duration: 600, easing: "ease-in-out", fill: "both" };
       const animations = [
@@ -606,6 +654,14 @@ export default function FitbitPreview({
       .then(async (response) => {
         if (!response.ok) throw new Error("Project unavailable");
         const data = await response.json();
+        if (
+          data.project?.slug !== summary.slug ||
+          data.project?.sys?.id !== summary.sys.id ||
+          !data.project?.heroImage?.url ||
+          !Array.isArray(data.sections) ||
+          !data.sections.length
+        )
+          throw new Error("Project response mismatch");
         projectCache.current.set(summary.slug, data);
         return data;
       })
@@ -618,7 +674,12 @@ export default function FitbitPreview({
     if (summary && !summary.isPlaceholder) loadProject(summary).catch(() => {});
   }
 
-  async function openProject(summary, writeHistory = true, origin = null) {
+  async function openProject(
+    summary,
+    writeHistory = true,
+    origin = null,
+    initial = false,
+  ) {
     if (!summary || summary.isPlaceholder) return;
     const requestId = ++projectRequest.current;
     setLoading(summary.name);
@@ -626,16 +687,50 @@ export default function FitbitPreview({
     try {
       const data = await loadProject(summary);
       if (!mounted.current || requestId !== projectRequest.current) return;
-      originTile.current = origin;
-      collectionOrigin.current = Boolean(origin?.closest("#preview-support"));
+      cancel.current?.();
+      queued.current = null;
+      collectionOrigin.current =
+        Boolean(origin?.closest("#preview-support")) ||
+        (!origin &&
+          (initial || !writeHistory) &&
+          history.state?.portfolioOrigin === "collections");
+      const matchingCollectionTile =
+        collectionOrigin.current && !initial
+          ? [
+              ...(supportScroll.current?.querySelectorAll(
+                "[data-project-slug]",
+              ) || []),
+            ].find((node) => node.dataset.projectSlug === summary.slug)
+          : null;
+      originTile.current = origin || matchingCollectionTile;
+      collectionTile.current = collectionOrigin.current
+        ? originTile.current
+        : null;
+      if (initial)
+        savedWorkScroll.current = history.state?.portfolioWorkScroll || 0;
+      if (collectionOrigin.current)
+        savedCollectionScroll.current =
+          initial || !origin
+            ? history.state?.portfolioCollectionScroll || 0
+            : supportScroll.current.scrollTop;
       selectionRef.current = data;
       flushSync(() => {
         setSelection(data);
         setLoading("");
       });
-      navigateRef.current(true, writeHistory);
+      if (initial) {
+        view.current = true;
+        support.current = null;
+        flushSync(() => {
+          setOpen(true);
+          setSupportPage(null);
+          setReady(true);
+        });
+        projectScroll.current.scrollTop = 0;
+      } else navigateRef.current(true, writeHistory);
     } catch {
       if (requestId === projectRequest.current) {
+        if (initial) setReady(true);
         setLoading("");
         setLoadError("This preview could not load. Please try the tile again.");
       }
@@ -651,6 +746,7 @@ export default function FitbitPreview({
     support.current = next;
     flushSync(() => {
       setOpen(false);
+      setReady(true);
       setBusy(false);
       setSupportPage(next);
       setSupportContent(next);
@@ -687,7 +783,13 @@ export default function FitbitPreview({
     support.current = initialSupport;
     setSupportPage(initialSupport);
     setSupportContent(initialSupport);
-    setReady(true);
+    const initialSlug = location.hash.startsWith("#project/")
+      ? "/" + decodeURIComponent(location.hash.slice(9))
+      : null;
+    const initialSummary = initialSlug
+      ? projects.find((p) => p.slug === initialSlug && !p.isPlaceholder)
+      : null;
+    setReady(!initialSummary);
     const previousRestoration = history.scrollRestoration;
     history.scrollRestoration = "manual";
     history.replaceState(
@@ -698,7 +800,9 @@ export default function FitbitPreview({
     const pop = (event) => {
       if (!location.pathname.startsWith("/design-preview/")) return;
       if (event?.state?.portfolioPreview) event.stopImmediatePropagation();
-      if (["#info", "#collections"].includes(location.hash))
+      if (location.hash === "#collections" && view.current)
+        navigateRef.current(false, false, "collections");
+      else if (["#info", "#collections"].includes(location.hash))
         supportNavigate.current(location.hash.slice(1), false);
       else if (location.hash.startsWith("#project/"))
         openProjectRef.current(
@@ -714,7 +818,8 @@ export default function FitbitPreview({
         );
       else navigateRef.current(false, false);
     };
-    if (location.hash.startsWith("#project/")) pop();
+    if (initialSummary)
+      openProjectRef.current(initialSummary, false, null, true);
     let viewportWidth = innerWidth;
     const resized = () => {
       if (innerWidth !== viewportWidth) {

@@ -1,7 +1,4 @@
 const entrances = new WeakMap();
-// Settle taps only after click dispatch, so a moving button cannot jump away
-// between pointer-down and pointer-up. A scroll gesture settles on touchmove.
-const entranceInputs = ["wheel", "touchmove", "click", "keydown"];
 
 export function cancelPageEntrance(root) {
   if (root) entrances.get(root)?.();
@@ -40,13 +37,19 @@ export function enterPage(root, reduced = false) {
   );
   const cancel = () => {
     animations.forEach((animation) => animation.cancel());
-    entranceInputs.forEach((type) => root.removeEventListener(type, cancel));
+    root.removeEventListener("click", blockClick, true);
+    delete root.dataset.entering;
     if (entrances.get(root) === cancel) entrances.delete(root);
   };
+  // Allow scrolling throughout the entrance; briefly block clicks so a moving
+  // tile cannot navigate from geometry that is still changing.
+  const blockClick = (event) => {
+    event.preventDefault();
+    event.stopImmediatePropagation();
+  };
   entrances.set(root, cancel);
-  entranceInputs.forEach((type) =>
-    root.addEventListener(type, cancel, { passive: true }),
-  );
+  root.dataset.entering = "true";
+  root.addEventListener("click", blockClick, true);
   Promise.all(animations.map((animation) => animation.finished)).then(
     cancel,
     cancel,

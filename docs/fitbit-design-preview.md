@@ -57,8 +57,9 @@ sessions. Do not create anonymous sharing links to bypass this boundary.
 ## Current behavior
 
 - Visible text groups and tiles enter from below the viewport at zero opacity,
-  rising/fading over 1100ms with 50ms stagger capped at 300ms. Input interrupts the
-  entrance immediately. Reduced-motion preferences skip it. Figma's existing
+  rising/fading over 1100ms with 50ms stagger capped at 300ms. Content clicks wait until the
+  entrance finishes, while scrolling remains available and does not cancel it.
+  Reduced-motion preferences skip it. Figma's existing
   Components and Final layers carry equivalent fixed-artboard keyframes; browser
   offsets adapt to the actual viewport.
 - Work/project transitions use one overlay with separate fixed-font text layers.
@@ -75,8 +76,8 @@ sessions. Do not create anonymous sharing links to bypass this boundary.
   Image dragging/context menus are discouraged; this cannot prevent saving assets.
 - Collections uses 40px desktop / 20px mobile top and side padding, a 40px bottom
   gap, and an 100px / 80px divider approach. The button aligns the portfolio divider
-  with the header. Native proximity snapping allows ordinary free scrolling;
-  there are no wheel/touch boundary handlers forcing the reader to the top.
+  with the header. Scrolling is free: there is no native snapping or boundary
+  handler forcing the reader to the top.
 - Media accepts images and MP4/WebM/MOV assets. Existing content models support
   video; actual Fitbit video replacements are a separate content task.
 - Light/dark follows the device theme. Photos are not inverted. Footer and Info
@@ -94,3 +95,21 @@ that every browser interaction is reproduced in the Figma prototype.
 
 The proposed replacement Info body copy remains unapplied pending review.
 See [launch-checklist.md](launch-checklist.md) for release preparation and gates.
+
+## Navigation data integrity
+
+Browser Back from a Collection-origin project uses the same reverse tile overlay
+and restores the Collection scroll position. Only the Portfolio button initiates
+the guided 700ms scroll.
+
+Cold project URLs keep the review surface hidden until their requested project is
+resolved, then reveal that project directly without flashing Work. Project
+responses must match both the requested entry ID and slug and contain media and
+sections before replacing the selection. Hero media is keyed by asset URL to
+avoid reusing a previous project's decoded image. Desktop copyright is 10/12px,
+matching the existing Figma design; mobile remains 10/16px.
+
+The public website's existing published-content checks and seven currently
+published locked-project flags are unchanged. The unlocked review does not verify
+that the redesigned public lock UI is integrated; that is still a release gate.
+See [figma-audit.md](figma-audit.md) for the file-organization audit scope.

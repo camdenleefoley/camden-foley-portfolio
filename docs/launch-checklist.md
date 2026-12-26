@@ -70,3 +70,13 @@ all files, create duplicate Contentful entries, delete historical assets, or
 rewrite the gallery/navigation architecture merely to tidy names before launch.
 The review guide is the single current behavior reference; release actions belong
 here. Temporary screenshots, browser diagnostics, and credentials stay outside Git.
+
+## Lock-state release acceptance
+
+The author-review route intentionally opens all completed project drafts. The
+published New environment currently has seven locked projects among 21 published
+projects. Preserve Contentful's per-project flags and existing server checks;
+confirm the final approved draft/publication set before release. The redesigned
+public cards must show the Figma lock icon for protected projects, prompt for a
+valid password/session, and keep their bodies inaccessible before authorization.
+Do not reuse the unlocked author-review body-prefetch endpoint on public routes.

@@ -108,6 +108,7 @@ function Card({ project, onProject, onPrefetch }) {
     <button
       className={styles.workTile}
       data-page-enter
+      data-project-slug={project.slug}
       onPointerEnter={() => onPrefetch?.(project)}
       onFocus={() => onPrefetch?.(project)}
       onTouchStart={() => onPrefetch?.(project)}

@@ -7,6 +7,7 @@ export default function Artwork({ project, expanded = false }) {
     <>
       <div data-protected-media className={`${styles.hero} tile-image`}>
         <ProjectMedia
+          key={project.heroImage.url}
           src={project.heroImage.url}
           contentType={project.heroImage.contentType}
           controls={false}
