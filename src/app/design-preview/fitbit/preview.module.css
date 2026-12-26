@@ -1443,11 +1443,8 @@
   .collectionLayout {
     padding-top: 40px;
   }
-  .projectArtwork {
-    container-type: inline-size;
-  }
   .projectArtwork h1 {
-    font-size: clamp(20px, 8cqw, 30px);
+    font-size: 30px;
     white-space: nowrap;
   }
 }
@@ -1514,18 +1511,113 @@
   }
 }
 
-.workIntro p:last-child {
-  font-size: max(14px, var(--work-company-size, 14px));
-  line-height: 1.4;
-}
 @media (min-width: 600px) and (max-width: 639px) {
   .grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-@media (max-width: 1279px) {
-  .workIntro p:last-child {
-    font-size: max(12px, var(--work-company-size, 12px));
+/* One project sidebar system matches the 393px desktop Figma layout. */
+@media (min-width: 960px) {
+  .projectLayout {
+    grid-template-columns: 393px minmax(0, 1fr);
+  }
+}
+.mobileGallery {
+  isolation: isolate;
+  contain: paint;
+  clip-path: inset(0 round 25px);
+}
+.fourStage,
+.fourGridLayer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 25px;
+}
+.fourGridLayer {
+  z-index: 0;
+}
+.fourCell[data-expanded-image] {
+  z-index: 1;
+}
+.previousImage,
+.nextImage {
+  z-index: 3;
+}
+/* Collection source spacing, including a real, shared divider anchor. */
+.supportScroll:has(.collectionLayout) {
+  scroll-snap-type: y mandatory;
+  scroll-padding-top: 0;
+}
+.collectionLayout {
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+.collectionPortfolio {
+  --divider-space: 100px;
+  padding-top: var(--divider-space);
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  scroll-margin-top: calc(-1 * (var(--divider-space) + 1px));
+}
+.collectionPortfolio::before {
+  margin-inline: -40px;
+  width: calc(100% + 80px);
+}
+.collectionClosing p {
+  color: var(--ink);
+  font-size: 24px;
+  line-height: 30px;
+}
+.collectionIntro {
+  gap: 15px;
+}
+.collectionClosing {
+  gap: 20px;
+}
+@media (min-width: 960px) {
+  .collectionLayout {
+    padding: 40px;
+    gap: 24px;
+  }
+  .collectionEyebrow img {
+    width: 50px;
+    height: 50px;
+  }
+  .selectedProjects {
+    container-type: size;
+  }
+  .selectedProjects .workTile {
+    width: min(300px, 100%, calc(100cqh * 334 / 538));
+  }
+}
+@media (max-width: 959px) {
+  .collectionLayout {
+    padding: 20px 20px 40px;
+  }
+  .collectionClosing p {
+    font-size: 18px;
+    line-height: 24px;
+  }
+  .collectionPortfolio {
+    --divider-space: 80px;
+  }
+  .collectionPortfolio::before {
+    margin-inline: -20px;
+    width: calc(100% + 40px);
+    margin-bottom: 20px;
+  }
+}
+@media (min-width: 960px) {
+  .selectedProjects {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 40px;
+  }
+  .selectedProjects .workTile {
+    flex: 0 1 auto;
+    width: min(300px, calc(100cqh * 334 / 538));
   }
 }

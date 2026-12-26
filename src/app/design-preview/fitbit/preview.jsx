@@ -5,6 +5,8 @@ import { flushSync } from "react-dom";
 import { motion, useReducedMotion } from "framer-motion";
 import Image from "next/image";
 import Artwork from "./artwork";
+import FourImageStage from "./four-image-stage";
+import { enterPage, tileTravelDuration } from "./page-motion";
 import { InfoPage, CollectionsPage } from "./supporting-pages";
 import RichText from "@/app/_components/rich-text";
 import ProjectMedia from "@/app/_components/project-media";
@@ -117,6 +119,8 @@ function Gallery({ section, reduced, last = false }) {
   const desktop = section.reverseDesktopImages ? [...items].reverse() : items;
   const isFour = items.length === 4;
   const [gridOpen, setGridOpen] = useState(false);
+  const [fromGrid, setFromGrid] = useState(true);
+  const [direction, setDirection] = useState(1);
   const hasIndividualCaptions =
     isFour && items.some((item) => text(item.description?.json));
   const [position, setPosition] = useState(1);
@@ -172,6 +176,8 @@ function Gallery({ section, reduced, last = false }) {
   const change = (direction) => {
     const next = (active + direction + items.length) % items.length;
     setInstantTrack(false);
+    setDirection(direction);
+    setFromGrid(false);
     setPosition((value) => value + direction);
     if (isFour) {
       setActive(next);
@@ -191,7 +197,11 @@ function Gallery({ section, reduced, last = false }) {
     reveal.current = !expanded;
     if (isFour) setGridOpen(!expanded);
     setExpanded((v) => !v);
-    setActive(isFour ? 0 : expanded ? 0 : 1);
+    if (!isFour) setActive(expanded ? 0 : 1);
+    else if (!expanded) {
+      setActive(0);
+      setFromGrid(true);
+    }
     setInstantTrack(false);
     setPosition(isFour ? 1 : expanded ? 1 : 2);
   };
@@ -249,70 +259,23 @@ function Gallery({ section, reduced, last = false }) {
         }}
       >
         {isFour ? (
-          <div className={styles.fourStage} data-grid-open={gridOpen}>
-            {items.map((item, index) => {
-              const asset = item.mobileImage || item.desktopImage;
-              let offset = index - active;
-              if (offset > 2) offset -= items.length;
-              if (offset < -2) offset += items.length;
-              return (
-                <motion.button
-                  key={item.sys.id}
-                  data-slide-index={index}
-                  className={styles.fourCell}
-                  aria-label={
-                    gridOpen
-                      ? "Close image " + (index + 1)
-                      : "Open image " + (index + 1)
-                  }
-                  tabIndex={gridOpen && index !== active ? -1 : 0}
-                  aria-hidden={gridOpen && index !== active}
-                  initial={false}
-                  animate={{
-                    left: gridOpen
-                      ? `${offset * 102.27}%`
-                      : `${(index % 2) * 50.71}%`,
-                    top: gridOpen ? "0%" : `${Math.floor(index / 2) * 50.71}%`,
-                    width: gridOpen ? "100%" : "49.29%",
-                    height: gridOpen ? "100%" : "49.29%",
-                    borderRadius: gridOpen
-                      ? "25px"
-                      : [
-                          "25px 12.5px 12.5px 12.5px",
-                          "12.5px 25px 12.5px 12.5px",
-                          "12.5px 12.5px 12.5px 25px",
-                          "12.5px 12.5px 25px 12.5px",
-                        ][index],
-                  }}
-                  transition={{
-                    duration: reduced ? 0 : 0.55,
-                    ease: "easeInOut",
-                  }}
-                  onClick={() => {
-                    if (gridOpen) {
-                      toggle();
-                      return;
-                    }
-                    reveal.current = true;
-                    setActive(index);
-                    setPosition(index + 1);
-                    setGridOpen(true);
-                    setExpanded(true);
-                  }}
-                >
-                  <ProjectMedia
-                    src={asset.url}
-                    contentType={asset.contentType}
-                    width={asset.width}
-                    height={asset.height}
-                    alt={asset.description || item.name}
-                    controls={false}
-                    sizes="100vw"
-                  />
-                </motion.button>
-              );
-            })}
-          </div>
+          <FourImageStage
+            items={items}
+            active={active}
+            open={gridOpen}
+            fromGrid={fromGrid}
+            direction={direction}
+            reduced={reduced}
+            onClose={toggle}
+            onOpen={(index) => {
+              reveal.current = true;
+              setFromGrid(true);
+              setActive(index);
+              setPosition(index + 1);
+              setGridOpen(true);
+              setExpanded(true);
+            }}
+          />
         ) : (
           <motion.div
             className={styles.galleryTrack}
@@ -453,6 +416,7 @@ export default function FitbitPreview({
   sections: initialSections,
   footerLinks,
   info,
+  collection,
 }) {
   const [selection, setSelection] = useState({
     project: initialProject,
@@ -462,6 +426,8 @@ export default function FitbitPreview({
   const selectionRef = useRef(selection);
   const projectCache = useRef(new Map([[initialProject.slug, selection]]));
   const projectRequest = useRef(0);
+  const inFlight = useRef(new Map());
+  const savedWorkScroll = useRef(0);
   const openProjectRef = useRef(null);
   const [loading, setLoading] = useState("");
   const [loadError, setLoadError] = useState("");
@@ -498,8 +464,14 @@ export default function FitbitPreview({
       support.current = null;
       flushSync(() => setSupportPage(null));
       if (!next) {
-        if (writeHistory) history.pushState(null, "", "#work");
+        if (writeHistory)
+          history.pushState(
+            { ...history.state, portfolioPreview: true },
+            "",
+            "#work",
+          );
         grid.current?.querySelector("h1")?.focus({ preventScroll: true });
+        enterPage(grid.current, reduced);
         return;
       }
     }
@@ -513,7 +485,10 @@ export default function FitbitPreview({
         workArtwork.current
       : projectArtwork.current;
     const destination = next ? projectArtwork.current : workArtwork.current;
-    if (next) projectScroll.current.scrollTop = 0;
+    if (next) {
+      savedWorkScroll.current = grid.current.scrollTop;
+      projectScroll.current.scrollTop = 0;
+    } else grid.current.scrollTop = savedWorkScroll.current;
     const shouldExpand =
       !reduced && intersectsViewport(source) && intersectsViewport(destination);
     running.current = true;
@@ -524,7 +499,7 @@ export default function FitbitPreview({
     });
     if (writeHistory)
       history.pushState(
-        null,
+        { ...history.state, portfolioPreview: true },
         "",
         next
           ? selectionRef.current.project.slug === initialProject.slug
@@ -553,6 +528,7 @@ export default function FitbitPreview({
       else tile.current?.focus({ preventScroll: true });
     };
     if (shouldExpand) {
+      const duration = tileTravelDuration(source, destination);
       // Hide the destination's surroundings behind the moving tile, then
       // reveal them late so the overlay never appears pasted over a full page.
       const background = next ? projectScroll.current : grid.current;
@@ -562,7 +538,7 @@ export default function FitbitPreview({
           { opacity: 0, offset: 0.55 },
           { opacity: 1, offset: 1 },
         ],
-        { duration: 800, easing: "ease-in-out", fill: "both" },
+        { duration, easing: "ease-in-out", fill: "both" },
       );
       backgroundAnimation.current = backgroundReveal;
       backgroundReveal.finished.then(
@@ -573,7 +549,7 @@ export default function FitbitPreview({
         from: source,
         to: destination,
         host: transitionHost.current,
-        duration: 800,
+        duration,
         onFinish: finish,
       });
     } else if (!reduced) {
@@ -602,22 +578,36 @@ export default function FitbitPreview({
     } else finish();
   }
 
+  async function loadProject(summary) {
+    const cached = projectCache.current.get(summary.slug);
+    if (cached) return cached;
+    if (inFlight.current.has(summary.slug))
+      return inFlight.current.get(summary.slug);
+    const pending = fetch(
+      "/api/design-preview/project?slug=" + encodeURIComponent(summary.slug),
+    )
+      .then(async (response) => {
+        if (!response.ok) throw new Error("Project unavailable");
+        const data = await response.json();
+        projectCache.current.set(summary.slug, data);
+        return data;
+      })
+      .finally(() => inFlight.current.delete(summary.slug));
+    inFlight.current.set(summary.slug, pending);
+    return pending;
+  }
+
+  function prefetchProject(summary) {
+    if (summary && !summary.isPlaceholder) loadProject(summary).catch(() => {});
+  }
+
   async function openProject(summary, writeHistory = true, origin = null) {
     if (!summary || summary.isPlaceholder) return;
     const requestId = ++projectRequest.current;
     setLoading(summary.name);
     setLoadError("");
     try {
-      let data = projectCache.current.get(summary.slug);
-      if (!data) {
-        const response = await fetch(
-          "/api/design-preview/project?slug=" +
-            encodeURIComponent(summary.slug),
-        );
-        if (!response.ok) throw new Error("Project unavailable");
-        data = await response.json();
-        projectCache.current.set(summary.slug, data);
-      }
+      const data = await loadProject(summary);
       if (!mounted.current || requestId !== projectRequest.current) return;
       originTile.current = origin;
       selectionRef.current = data;
@@ -647,28 +637,18 @@ export default function FitbitPreview({
       setSupportPage(next);
       setSupportContent(next);
     });
-    if (writeHistory) history.pushState(null, "", `#${next}`);
+    if (writeHistory)
+      history.pushState(
+        { ...history.state, portfolioPreview: true },
+        "",
+        `#${next}`,
+      );
     supportScroll.current.scrollTop = 0;
+    enterPage(supportScroll.current, reduced);
     supportScroll.current
       .querySelector("[data-support-title]")
       ?.focus({ preventScroll: true });
   }
-
-  useLayoutEffect(() => {
-    const update = () => {
-      const company = grid.current?.querySelector(".tile-company");
-      const root = grid.current?.closest("[data-ready]");
-      if (company && root)
-        root.style.setProperty(
-          "--work-company-size",
-          getComputedStyle(company).fontSize,
-        );
-    };
-    const observer = new ResizeObserver(update);
-    if (grid.current) observer.observe(grid.current);
-    update();
-    return () => observer.disconnect();
-  }, []);
 
   useLayoutEffect(() => {
     navigateRef.current = navigate;
@@ -689,8 +669,16 @@ export default function FitbitPreview({
     setSupportPage(initialSupport);
     setSupportContent(initialSupport);
     setReady(true);
-    if (!location.hash) history.replaceState(null, "", "#work");
-    const pop = () => {
+    const previousRestoration = history.scrollRestoration;
+    history.scrollRestoration = "manual";
+    history.replaceState(
+      { ...history.state, portfolioPreview: true },
+      "",
+      location.hash || "#work",
+    );
+    const pop = (event) => {
+      if (!location.pathname.startsWith("/design-preview/")) return;
+      if (event?.state?.portfolioPreview) event.stopImmediatePropagation();
       if (["#info", "#collections"].includes(location.hash))
         supportNavigate.current(location.hash.slice(1), false);
       else if (location.hash.startsWith("#project/"))
@@ -708,17 +696,72 @@ export default function FitbitPreview({
       else navigateRef.current(false, false);
     };
     if (location.hash.startsWith("#project/")) pop();
-    const resized = () => cancel.current?.();
-    window.addEventListener("popstate", pop);
+    let viewportWidth = innerWidth;
+    const resized = () => {
+      if (innerWidth !== viewportWidth) {
+        viewportWidth = innerWidth;
+        cancel.current?.();
+      }
+    };
+    window.addEventListener("popstate", pop, true);
     window.addEventListener("resize", resized);
     return () => {
       mounted.current = false;
       queued.current = null;
       cancel.current?.();
-      window.removeEventListener("popstate", pop);
+      window.removeEventListener("popstate", pop, true);
+      history.scrollRestoration = previousRestoration;
       window.removeEventListener("resize", resized);
     };
   }, [initialProject.slug, projects]);
+
+  useEffect(() => {
+    if (ready && !view.current && !support.current)
+      enterPage(grid.current, reduced);
+  }, [ready, reduced]);
+
+  useEffect(() => {
+    if (!ready) return;
+    let stopped = false,
+      activeRequests = 0;
+    const queue = [];
+    const seen = new Set();
+    const drain = () => {
+      while (!stopped && activeRequests < 2 && queue.length) {
+        const summary = queue.shift();
+        activeRequests++;
+        loadProject(summary)
+          .catch(() => {})
+          .finally(() => {
+            activeRequests--;
+            drain();
+          });
+      }
+    };
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries)
+          if (entry.isIntersecting) {
+            const slug = entry.target.dataset.projectSlug;
+            if (seen.has(slug)) continue;
+            seen.add(slug);
+            observer.unobserve(entry.target);
+            const summary = projects.find((project) => project.slug === slug);
+            if (summary) queue.push(summary);
+          }
+        drain();
+      },
+      { root: grid.current, rootMargin: "180px 0px" },
+    );
+    grid.current
+      .querySelectorAll("[data-project-slug]")
+      .forEach((element) => observer.observe(element));
+    return () => {
+      stopped = true;
+      observer.disconnect();
+    };
+    // Cache and pending requests live in refs; this observer follows the stable tile list.
+  }, [ready, projects]);
 
   return (
     <div
@@ -799,7 +842,7 @@ export default function FitbitPreview({
         inert={open || !!supportPage}
         aria-hidden={open || !!supportPage}
       >
-        <div className={styles.workIntro}>
+        <div className={styles.workIntro} data-page-enter>
           <h1>Portfolio</h1>
           <div>
             <p>Amazon • Walmart • Razer • IDEO • NewDeal</p>
@@ -815,6 +858,7 @@ export default function FitbitPreview({
               <article
                 key={p.sys.id}
                 className={styles.workTile}
+                data-page-enter
                 aria-label={p.name + " — unpublished placeholder"}
               >
                 <div className={styles.artwork + " " + styles.workArtwork}>
@@ -825,6 +869,11 @@ export default function FitbitPreview({
               <button
                 key={p.sys.id}
                 className={styles.workTile}
+                data-page-enter
+                data-project-slug={p.slug}
+                onPointerEnter={() => prefetchProject(p)}
+                onFocus={() => prefetchProject(p)}
+                onTouchStart={() => prefetchProject(p)}
                 data-loading={loading === p.name}
                 aria-busy={loading === p.name}
                 ref={p.sys.id === project.sys.id ? tile : undefined}
@@ -918,6 +967,8 @@ export default function FitbitPreview({
             projects={projects}
             footerLinks={footerLinks}
             reduced={reduced}
+            collection={collection}
+            onPrefetch={prefetchProject}
             onProject={openProject}
           />
         ) : null}

@@ -158,3 +158,49 @@ Collections has equal top/side insets (40px desktop, 20px mobile), and the full
 portfolio button positions the divider against the fixed header boundary using
 the actual nested scroller. Responsive column thresholds retain four-column
 desktop at 960px while reducing abrupt tile-size jumps.
+
+## Components / Final / CMS synchronization and navigation refinement
+
+Collections now reads its greeting, intro, and selected project references from
+its existing Amazon collection entry in New. That entry was updated as a draft;
+its ID, internal name, slug, and image link were preserved. No content models or
+asset duplicates were created. Work tile names, companies, and tags now read the
+same existing project entries as the project pages. The former design JSON is
+only an ordered slug/placeholder allowlist, not a second copy of project text.
+
+Camden’s latest Collections edits were synchronized from Components to Final and
+code. Both use 40px desktop / 20px mobile top padding, 40px bottom padding, and a
+100px desktop / 80px mobile divider approach. The divider itself aligns under the
+fixed header without producing a second adjacent line. Native mandatory snapping
+uses the same anchor on mobile and desktop. Closing copy is one shared regular
+body paragraph. Shared Collections body styles keep it independent of Info’s
+approved 22/29px desktop and 17/23px mobile body styles.
+
+Desktop project pages restore Figma’s 393px sidebar track and 30px title rather
+than shrinking titles. The unnecessary Work-company size observer was removed;
+the existing shared Work typography remains the design reference.
+
+Page content has one shared rise/fade entrance (20px, 500ms, stagger capped at
+175ms), represented with native motion on Components and Final. Measured project
+tile transitions retain their own geometry and use 800–1400ms based on horizontal
+travel. Browser history preserves the preview state and scroll position, and
+height-only browser chrome changes no longer cancel the tile animation.
+
+Four-image galleries use a static grid and only entering/exiting expanded-image
+layers, clipped inside the rounded image viewport. Offscreen wraparound no longer
+repositions the whole image set. Compact expanded sections center when there is
+room; longer sections prioritize full copy and the closing slogan. Desktop
+sidebar overview panels retain their independent behavior.
+
+Project data uses one nested, password-free GraphQL query instead of two serial
+requests. Visible/approaching tiles preload with at most two requests at a time;
+hover, focus, and touch also preload, sharing in-flight requests and the existing
+per-page cache. Draft responses remain private/no-store and Production keeps the
+preview route and endpoint disabled.
+
+The gesture check found a mobile-specific snap ambiguity when Collection is taller
+than the viewport. A boundary handler now sends an upward wheel/swipe/PageUp from
+the Portfolio anchor to the top of Collection, and advances downward from the end
+of Collection. It does not intercept reading within either long section. Shared
+700ms scrolling temporarily suspends native snap, then restores it at the exact
+anchor, preventing competing scroll animations.

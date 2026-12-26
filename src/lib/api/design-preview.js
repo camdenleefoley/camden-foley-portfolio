@@ -14,49 +14,49 @@ export async function getDesignProject(slug) {
       item.slug === `/${slug.replace(/^\/+/, "")}` && !item.isPlaceholder,
   );
   if (!design) return null;
-  // This author-review query deliberately excludes password/session fields.
+  // One author-review request, keeping password/session fields excluded.
   const result = await fetchGraphQL(
-    `query { projectCollection(where:{slug:${JSON.stringify(design.slug)}},preview:true,limit:1){items{sys{id} name slug client date tags brief{json} highlights{json} role{json} closing{json} heroImage{url width height description contentType} sectionsCollection(limit:25){items{sys{id}}}}}}`,
+    `query { projectCollection(where:{slug:${JSON.stringify(design.slug)}},preview:true,limit:1){items{
+      sys{id} name slug client date tags brief{json} highlights{json} role{json} closing{json}
+      heroImage{url width height description contentType}
+      sectionsCollection(limit:25){items{sys{id} title{json} subtitle description{json} reverseDesktopImages
+        projectSectionImagesCollection(limit:10){items{sys{id} name description{json}
+          desktopImage{url width height description contentType} mobileImage{url width height description contentType}
+        }}
+      }}
+    }}}`,
     true,
   );
   const project = extractEntries(result, "projectCollection")?.[0];
   if (!project) return null;
-  const ids = getCollectionIds(project.sectionsCollection) || [];
-  const response = ids.length
-    ? await fetchGraphQL(
-        `query { projectSectionCollection(where:{sys:{id_in:${JSON.stringify(ids)}}},preview:true,limit:25){items{sys{id} title{json} subtitle description{json} reverseDesktopImages projectSectionImagesCollection(limit:10){items{sys{id} name description{json} desktopImage{url width height description contentType} mobileImage{url width height description contentType}}}}}}`,
-        true,
-      )
-    : null;
-  const entries = response
-    ? extractEntries(response, "projectSectionCollection") || []
-    : [];
+  const sections = project.sectionsCollection?.items?.filter(Boolean) || [];
   return {
     project: {
       ...project,
-      name: project.name,
       company: `${project.client} | ${project.date?.slice(0, 4)}`,
-      tags: project.tags,
       sectionsCollection: undefined,
     },
-    sections: ids
-      .map((id) => entries.find((s) => s?.sys.id === id))
-      .filter(Boolean),
+    sections,
   };
 }
 
 // Only the isolated design-review route reads drafts. The live routes keep using
 // the Delivery API and the existing password/session checks.
 export async function getFitbitPreview() {
-  const [project, workResponse, site, infoPage] = await Promise.all([
-    getProject("ndd-x-fitbit_fitness-trackers", true),
-    fetchGraphQL(
-      `query { projectCollection(preview: true, limit: 100) { items { sys { id } name mobileName slug date client tags locked heroImage { url width height description contentType } } } }`,
-      true,
-    ),
-    getSite(process.env.SITE_ID),
-    getPage("info", true),
-  ]);
+  const [project, workResponse, site, infoPage, collectionResponse] =
+    await Promise.all([
+      getProject("ndd-x-fitbit_fitness-trackers", true),
+      fetchGraphQL(
+        `query { projectCollection(preview: true, limit: 100) { items { sys { id } name mobileName slug date client tags locked heroImage { url width height description contentType } } } }`,
+        true,
+      ),
+      getSite(process.env.SITE_ID),
+      getPage("info", true),
+      fetchGraphQL(
+        `query { collectionCollection(where:{slug:"/amazon"},preview:true,limit:1){items{sys{id} name description slug heroImage{url width height description contentType} projectsCollection(limit:10){items{sys{id}}}}}}`,
+        true,
+      ),
+    ]);
   if (!project || project.locked)
     throw new Error("Public Fitbit draft unavailable");
   const ids = getCollectionIds(project.sectionsCollection);
@@ -83,17 +83,19 @@ export async function getFitbitPreview() {
     if (!card?.heroImage) throw new Error("Work preview thumbnail unavailable");
     return {
       ...card,
-      name: design.name,
-      mobileName: design.name,
-      company: design.company,
-      tags: design.tags,
+      name: card.name,
+      mobileName: card.mobileName || card.name,
+      company: `${card.client} | ${card.date?.slice(0, 4)}`,
+      tags: card.tags,
       isPlaceholder: design.isPlaceholder,
     };
   });
   return {
     info: infoPage?.sectionsCollection?.items?.[0],
+    collection: extractEntries(collectionResponse, "collectionCollection")?.[0],
     project: {
       sys: project.sys,
+      slug: project.slug,
       name: project.name,
       client: project.client,
       date: project.date,

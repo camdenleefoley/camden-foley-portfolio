@@ -63,6 +63,23 @@ export function revealPanelBottom(
       0,
       anchor.getBoundingClientRect().bottom + remaining - bottom,
     );
+    if (expanded) {
+      const section = panel.closest("section") || panel;
+      const box = section.getBoundingClientRect();
+      const viewTop = scroller.getBoundingClientRect().top;
+      const visible = bottom - viewTop + 16;
+      const closingExtra = closing
+        ? Math.max(0, anchor.getBoundingClientRect().bottom - box.bottom)
+        : 0;
+      const finalHeight = box.height + remaining + closingExtra;
+      // Center compact sections; longer sections prioritize readable text and
+      // the closing slogan rather than trying to center an oversized image.
+      if (finalHeight <= visible - 32) {
+        const target =
+          scroller.scrollTop + box.top - viewTop - (visible - finalHeight) / 2;
+        distance = Math.max(0, target) - scroller.scrollTop;
+      }
+    }
     if (!expanded) distance = collapseTarget - initialTop;
     if (Math.abs(distance) < 0.5) {
       cancel();

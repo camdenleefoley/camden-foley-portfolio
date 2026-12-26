@@ -1,6 +1,7 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { smoothScrollTo } from "./page-motion";
 import Image from "next/image";
 import Artwork from "./artwork";
 import styles from "./preview.module.css";
@@ -45,13 +46,13 @@ export function InfoPage({ info, footerLinks }) {
   return (
     <>
       <div className={styles.infoLayout}>
-        <div className={styles.infoHeading}>
+        <div className={styles.infoHeading} data-page-enter>
           <h1 tabIndex={-1} data-support-title>
             {info.headline}
           </h1>
           <p>{info.subHeadline.replace(/\.\s*/g, " • ").replace(/ • $/, "")}</p>
         </div>
-        <div className={styles.portrait} data-protected-media>
+        <div className={styles.portrait} data-page-enter data-protected-media>
           <Image
             className={styles.portraitDefault}
             src={info.image.url}
@@ -72,12 +73,12 @@ export function InfoPage({ info, footerLinks }) {
             draggable={false}
           />
         </div>
-        <div className={styles.infoBody}>
+        <div className={styles.infoBody} data-page-enter>
           {body.map((paragraph, i) => (
             <p key={i}>{paragraph}</p>
           ))}
         </div>
-        <p className={styles.infoHighlights}>
+        <p className={styles.infoHighlights} data-page-enter>
           {Array.from({ length: Math.ceil(info.tags.length / 2) }, (_, i) => (
             <span key={i}>{info.tags.slice(i * 2, i * 2 + 2).join(" ")}</span>
           ))}
@@ -88,7 +89,7 @@ export function InfoPage({ info, footerLinks }) {
   );
 }
 
-function Card({ project, onProject }) {
+function Card({ project, onProject, onPrefetch }) {
   const artwork = (
     <div className={`${styles.artwork} ${styles.workArtwork}`}>
       <Artwork project={project} />
@@ -106,6 +107,10 @@ function Card({ project, onProject }) {
   return (
     <button
       className={styles.workTile}
+      data-page-enter
+      onPointerEnter={() => onPrefetch?.(project)}
+      onFocus={() => onPrefetch?.(project)}
+      onTouchStart={() => onPrefetch?.(project)}
       onClick={(event) => onProject(project, true, event.currentTarget)}
       aria-label={"Open " + project.name + " design preview"}
     >
@@ -114,21 +119,121 @@ function Card({ project, onProject }) {
   );
 }
 
-export function CollectionsPage({ projects, footerLinks, onProject, reduced }) {
+export function CollectionsPage({
+  projects,
+  footerLinks,
+  onProject,
+  onPrefetch,
+  reduced,
+  collection,
+}) {
   const [full, setFull] = useState(false);
   const portfolio = useRef(null);
-  const selected = [
-    "Future Refrigeration",
-    "Gateway Routers",
-    "Seiren Microphones",
-    "Immersive Spaces",
-  ]
-    .map((name) => projects.find((project) => project.name === name))
+  const scrolling = useRef(null);
+  useEffect(() => {
+    if (!full) return;
+    const element = portfolio.current;
+    const scroller = element?.closest("main");
+    if (!element || !scroller) return;
+    const anchor = () =>
+      scroller.scrollTop +
+      element.getBoundingClientRect().top -
+      scroller.getBoundingClientRect().top +
+      parseFloat(getComputedStyle(element).paddingTop) +
+      1;
+    const destination = (direction, top = scroller.scrollTop) => {
+      const boundary = anchor();
+      if (direction < 0 && Math.abs(top - boundary) < 24) return 0;
+      const collectionHeight =
+        element.previousElementSibling.getBoundingClientRect().height;
+      const collectionEnd = Math.max(
+        0,
+        collectionHeight - scroller.clientHeight,
+      );
+      if (direction > 0 && top >= collectionEnd - 4 && top < boundary - 24)
+        return boundary;
+      return null;
+    };
+    const move = (target) => {
+      scrolling.current = smoothScrollTo(scroller, target, reduced);
+    };
+    const wheel = (event) => {
+      if (scroller.dataset.snapAnimating) {
+        event.preventDefault();
+        return;
+      }
+      if (
+        Math.abs(event.deltaY) < 8 ||
+        Math.abs(event.deltaX) > Math.abs(event.deltaY)
+      )
+        return;
+      const target = destination(Math.sign(event.deltaY));
+      if (target !== null) {
+        event.preventDefault();
+        move(target);
+      }
+    };
+    let gesture = null;
+    const touchStart = (event) => {
+      gesture = {
+        x: event.touches[0].clientX,
+        y: event.touches[0].clientY,
+        top: scroller.scrollTop,
+        handled: false,
+      };
+    };
+    const touchMove = (event) => {
+      if (!gesture) return;
+      if (gesture.handled) {
+        if (event.cancelable) event.preventDefault();
+        return;
+      }
+      const dx = event.touches[0].clientX - gesture.x,
+        dy = event.touches[0].clientY - gesture.y;
+      if (Math.abs(dy) < 30 || Math.abs(dy) < Math.abs(dx)) return;
+      const target = destination(dy > 0 ? -1 : 1, gesture.top);
+      if (target !== null) {
+        if (event.cancelable) event.preventDefault();
+        gesture.handled = true;
+        move(target);
+      }
+    };
+    const key = (event) => {
+      if (
+        event.target instanceof Element &&
+        event.target.closest("input,textarea,select")
+      )
+        return;
+      const direction = ["ArrowUp", "PageUp"].includes(event.key)
+        ? -1
+        : ["ArrowDown", "PageDown"].includes(event.key)
+          ? 1
+          : 0;
+      const target = direction ? destination(direction) : null;
+      if (target !== null) {
+        event.preventDefault();
+        move(target);
+      }
+    };
+    scroller.addEventListener("wheel", wheel, { passive: false });
+    scroller.addEventListener("touchstart", touchStart, { passive: true });
+    scroller.addEventListener("touchmove", touchMove, { passive: false });
+    scroller.addEventListener("keydown", key);
+    return () => {
+      scrolling.current?.();
+      scroller.removeEventListener("wheel", wheel);
+      scroller.removeEventListener("touchstart", touchStart);
+      scroller.removeEventListener("touchmove", touchMove);
+      scroller.removeEventListener("keydown", key);
+    };
+  }, [full, reduced]);
+  const selected = (collection?.projectsCollection?.items || [])
+    .map((item) => projects.find((project) => project.sys.id === item.sys.id))
     .filter(Boolean);
   return (
     <>
       <div className={styles.collectionLayout}>
-        <div className={styles.collectionIntro}>
+        <div className={styles.collectionIntro} data-page-enter>
           <div className={styles.collectionEyebrow}>
             <span>A COLLECTION FOR AMAZON</span>
             <Image
@@ -140,12 +245,9 @@ export function CollectionsPage({ projects, footerLinks, onProject, reduced }) {
             />
           </div>
           <h1 tabIndex={-1} data-support-title>
-            Hello Amazon folks!
+            {collection?.name}
           </h1>
-          <p>
-            I’ve selected four projects as a starting point for our
-            conversation.
-          </p>
+          <p>{collection?.description}</p>
         </div>
         <div className={styles.selectedProjects}>
           {selected.map((project) => (
@@ -153,15 +255,15 @@ export function CollectionsPage({ projects, footerLinks, onProject, reduced }) {
               key={project.sys.id}
               project={project}
               onProject={onProject}
+              onPrefetch={onPrefetch}
             />
           ))}
         </div>
-        <div className={styles.collectionClosing}>
+        <div className={styles.collectionClosing} data-page-enter>
           <div>
-            <h2>Thanks for taking a look!</h2>
             <p>
-              Check out my full portfolio for even more work. I look forward
-              sharing my experience in our next conversation.
+              Thanks for taking a look! Check out my full portfolio for even
+              more work.
             </p>
           </div>
           <button
@@ -177,11 +279,10 @@ export function CollectionsPage({ projects, footerLinks, onProject, reduced }) {
                   const top =
                     scroller.scrollTop +
                     element.getBoundingClientRect().top -
-                    scroller.getBoundingClientRect().top;
-                  scroller.scrollTo({
-                    top,
-                    behavior: reduced ? "instant" : "smooth",
-                  });
+                    scroller.getBoundingClientRect().top +
+                    parseFloat(getComputedStyle(element).paddingTop) +
+                    1;
+                  scrolling.current = smoothScrollTo(scroller, top, reduced);
                 }),
               );
             }}
