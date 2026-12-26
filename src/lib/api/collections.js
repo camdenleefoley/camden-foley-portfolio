@@ -12,6 +12,7 @@ const COLLECTION_GRAPHQL_FIELDS = `
         width
         height
         description
+        contentType
     }
     projectsCollection (limit: 20) {
         items {

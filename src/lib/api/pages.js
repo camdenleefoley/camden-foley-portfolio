@@ -25,6 +25,7 @@ const PAGE_GRAPHQL_FIELDS = `
                 width
                 height
                 description
+        contentType
             }
             headline
             subHeadline

@@ -20,6 +20,8 @@ export default function Footer({ site, path }) {
   const isVisible =
     scrolledToBottom || (scrollDirection === "up" && !scrolledToTop);
 
+  if (pathname?.startsWith("/design-preview/")) return null;
+
   return (
     <div
       style={{ viewTransitionName: "footer" }}

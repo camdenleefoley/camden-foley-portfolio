@@ -16,6 +16,7 @@ const ALL_PROJECT_GRAPHQL_FIELDS = `
     width
     height
     description
+    contentType
   }
   passwordsCollection(limit: 10) {
     items {
@@ -52,6 +53,7 @@ const PROJECT_GRAPHQL_FIELDS = `
     width
     height
     description
+    contentType
   }
   sectionsCollection(limit: 25) {
     items {
@@ -69,6 +71,7 @@ const PROJECT_GRAPHQL_FIELDS = `
         width
         height
         description
+        contentType
     }
   }
   passwordsCollection(limit: 10) {

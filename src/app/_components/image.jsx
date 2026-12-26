@@ -1,5 +1,5 @@
 import { forwardRef } from "react";
-import Image from "next/image";
+import Image from "@/app/_components/project-media";
 
 const ImageComponent = forwardRef(function ImageComponent(
   {
@@ -27,6 +27,7 @@ const ImageComponent = forwardRef(function ImageComponent(
     >
       <Image
         src={imageUrl}
+        controls={false}
         width={width}
         height={height}
         sizes="(max-width: 600px) 100vw, (max-width: 1200px) 50vw, 33vw"

@@ -1,0 +1,118 @@
+[
+  {
+    "slug": "/amazon_vista-smart-sort",
+    "isPlaceholder": true
+  },
+  {
+    "slug": "/amazon_vapr-smart-sort",
+    "isPlaceholder": true
+  },
+  {
+    "slug": "/amazon_returns-kiosk",
+    "isPlaceholder": true
+  },
+  {
+    "slug": "/amazon_delivery-van-2-0",
+    "isPlaceholder": true
+  },
+  {
+    "slug": "/amazon_delivery-robot",
+    "isPlaceholder": true
+  },
+  {
+    "slug": "/amazon_pickup-lockers",
+    "isPlaceholder": true
+  },
+  {
+    "slug": "/walmart_better-carts-and-basket",
+    "isPlaceholder": false
+  },
+  {
+    "slug": "/walmart_new-fuel-and-charge",
+    "isPlaceholder": false
+  },
+  {
+    "slug": "/walmart_returns-reimagined",
+    "isPlaceholder": false
+  },
+  {
+    "slug": "/walmart_modern-staffed-lane",
+    "isPlaceholder": false
+  },
+  {
+    "slug": "/walmart_autocare-evolution",
+    "isPlaceholder": false
+  },
+  {
+    "slug": "/walmart_future-refrigeration",
+    "isPlaceholder": false
+  },
+  {
+    "slug": "/walmart_rapid-self-checkout",
+    "isPlaceholder": false
+  },
+  {
+    "slug": "/session-goods_smokeware-startup",
+    "isPlaceholder": false
+  },
+  {
+    "slug": "/razer_barracuda-headset",
+    "isPlaceholder": false
+  },
+  {
+    "slug": "/razer_stream-controllers",
+    "isPlaceholder": false
+  },
+  {
+    "slug": "/razer_leviathan-speakers",
+    "isPlaceholder": false
+  },
+  {
+    "slug": "/razer_kiyo-cameras",
+    "isPlaceholder": false
+  },
+  {
+    "slug": "/razer_hammerhead-earbuds",
+    "isPlaceholder": false
+  },
+  {
+    "slug": "/razer_seiren-microphones",
+    "isPlaceholder": false
+  },
+  {
+    "slug": "/ideo-x-herschel_heritage-luggage",
+    "isPlaceholder": false
+  },
+  {
+    "slug": "/ideo-x-verizon_gateway-routers",
+    "isPlaceholder": false
+  },
+  {
+    "slug": "/ideo-x-marvin_immersive-spaces",
+    "isPlaceholder": false
+  },
+  {
+    "slug": "/ideo-x-verb_surgical-robot-system",
+    "isPlaceholder": false
+  },
+  {
+    "slug": "/ideo-x-willow_wireless-breast-pump",
+    "isPlaceholder": false
+  },
+  {
+    "slug": "/ideo-x-google_paperlink-smart-pen",
+    "isPlaceholder": false
+  },
+  {
+    "slug": "/ndd-x-google_ara-modular-smartphone",
+    "isPlaceholder": false
+  },
+  {
+    "slug": "/ndd-x-sproutling_smart-baby-monitor",
+    "isPlaceholder": false
+  },
+  {
+    "slug": "/ndd-x-fitbit_fitness-trackers",
+    "isPlaceholder": false
+  }
+]

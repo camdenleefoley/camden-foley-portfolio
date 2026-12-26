@@ -1,6 +1,6 @@
 import { Open_Sans } from "next/font/google";
 import localFont from "next/font/local";
-import { ViewTransitions } from "next-view-transitions";
+import SiteViewTransitions from "@/app/_components/site-view-transitions";
 
 import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
@@ -61,7 +61,7 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <ViewTransitions>
+    <SiteViewTransitions>
       <html lang="en">
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <body
@@ -77,6 +77,6 @@ export default function RootLayout({ children }) {
           </AppProvider>
         </body>
       </html>
-    </ViewTransitions>
+    </SiteViewTransitions>
   );
 }
