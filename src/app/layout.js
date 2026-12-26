@@ -51,6 +51,7 @@ const site = await getSite(process.env.SITE_ID);
 const pages = await getAllPages();
 
 export const metadata = {
+  metadataBase: new URL("https://www.camdenleefoley.com"),
   title: {
     template: `%s | ${site.title}`,
     default: site.title,

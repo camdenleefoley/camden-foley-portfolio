@@ -1,40 +1,55 @@
 const entrances = new WeakMap();
+// Settle taps only after click dispatch, so a moving button cannot jump away
+// between pointer-down and pointer-up. A scroll gesture settles on touchmove.
+const entranceInputs = ["wheel", "touchmove", "click", "keydown"];
 
-// A shared, restrained content entrance; it never moves the measured tile overlay.
+export function cancelPageEntrance(root) {
+  if (root) entrances.get(root)?.();
+}
+
+// Each visible group starts entirely below the scroll viewport. The shared
+// transform/opacity animation does not change layout or the tile overlay.
 export function enterPage(root, reduced = false) {
   if (!root) return;
-  entrances.get(root)?.forEach((animation) => animation.cancel());
+  cancelPageEntrance(root);
   if (reduced) return;
   const viewport = root.getBoundingClientRect();
-  const elements = [...root.querySelectorAll("[data-page-enter]")].filter(
-    (element) => {
-      const box = element.getBoundingClientRect();
-      return (
-        box.height && box.bottom > viewport.top && box.top < viewport.bottom
-      );
-    },
-  );
-  const animations = elements.map((element, index) =>
+  const bottom = Math.min(viewport.bottom, window.innerHeight);
+  const targets = [...root.querySelectorAll("[data-page-enter]")]
+    .map((element) => ({ element, box: element.getBoundingClientRect() }))
+    .filter(
+      ({ box }) => box.height && box.bottom > viewport.top && box.top < bottom,
+    );
+  const travel = Math.ceil(bottom - viewport.top + 24);
+  const animations = targets.map(({ element }, index) =>
     element.animate(
       [
-        { opacity: 0, transform: "translateY(36px)" },
+        {
+          opacity: 0,
+          transform: `translateY(${travel}px)`,
+        },
         { opacity: 1, transform: "translateY(0)" },
       ],
       {
-        duration: 750,
-        delay: Math.min(index * 35, 245),
-        easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+        duration: 1100,
+        delay: Math.min(index * 50, 300),
+        easing: "cubic-bezier(0.22, 0.8, 0.25, 1)",
         fill: "both",
       },
     ),
   );
-  entrances.set(root, animations);
+  const cancel = () => {
+    animations.forEach((animation) => animation.cancel());
+    entranceInputs.forEach((type) => root.removeEventListener(type, cancel));
+    if (entrances.get(root) === cancel) entrances.delete(root);
+  };
+  entrances.set(root, cancel);
+  entranceInputs.forEach((type) =>
+    root.addEventListener(type, cancel, { passive: true }),
+  );
   Promise.all(animations.map((animation) => animation.finished)).then(
-    () => {
-      animations.forEach((animation) => animation.cancel());
-      if (entrances.get(root) === animations) entrances.delete(root);
-    },
-    () => {},
+    cancel,
+    cancel,
   );
 }
 

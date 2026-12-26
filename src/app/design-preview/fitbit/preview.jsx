@@ -6,7 +6,11 @@ import { motion, useReducedMotion } from "framer-motion";
 import Image from "next/image";
 import Artwork from "./artwork";
 import FourImageStage from "./four-image-stage";
-import { enterPage, tileTravelDuration } from "./page-motion";
+import {
+  cancelPageEntrance,
+  enterPage,
+  tileTravelDuration,
+} from "./page-motion";
 import { InfoPage, CollectionsPage } from "./supporting-pages";
 import RichText from "@/app/_components/rich-text";
 import ProjectMedia from "@/app/_components/project-media";
@@ -671,6 +675,7 @@ export default function FitbitPreview({
   });
   useLayoutEffect(() => {
     mounted.current = true;
+    const entranceRoots = [grid.current, supportScroll.current];
     const initial = location.hash === "#fitbit";
     view.current = initial;
     // Read the browser-only hash before paint to avoid flashing the wrong view.
@@ -723,15 +728,19 @@ export default function FitbitPreview({
       mounted.current = false;
       queued.current = null;
       cancel.current?.();
+      entranceRoots.forEach(cancelPageEntrance);
       window.removeEventListener("popstate", pop, true);
       history.scrollRestoration = previousRestoration;
       window.removeEventListener("resize", resized);
     };
   }, [initialProject.slug, projects]);
 
-  useEffect(() => {
-    if (ready && !view.current && !support.current)
-      enterPage(grid.current, reduced);
+  useLayoutEffect(() => {
+    if (ready && !view.current)
+      enterPage(
+        support.current ? supportScroll.current : grid.current,
+        reduced,
+      );
   }, [ready, reduced]);
 
   useEffect(() => {
