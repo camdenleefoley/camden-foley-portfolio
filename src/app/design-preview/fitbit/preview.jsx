@@ -1120,15 +1120,22 @@ export default function FitbitPreview({
                 reduced={reduced}
               />
             ))}
-            {project.processSlidesCollection?.items?.length > 0 && (
-              <div className={styles.processButtonRow} data-page-enter>
-                <button onClick={() => setProcessOpen(true)}>
+            <div
+              data-project-closing
+              data-page-enter
+              className={styles.closing}
+            >
+              <div className={styles.closingCopy}>
+                <Copy document={project.closing} />
+              </div>
+              {project.processSlidesCollection?.items?.length > 0 && (
+                <button
+                  className={styles.processButton}
+                  onClick={() => setProcessOpen(true)}
+                >
                   PROCESS&nbsp; →
                 </button>
-              </div>
-            )}
-            <div data-project-closing className={styles.closing}>
-              <Copy document={project.closing} />
+              )}
             </div>
           </div>
         </div>

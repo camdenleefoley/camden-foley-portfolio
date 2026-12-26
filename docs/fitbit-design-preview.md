@@ -119,7 +119,7 @@ See [figma-audit.md](figma-audit.md) for the file-organization audit scope.
 
 Desktop project pages expose PROCESS when their existing Contentful Process slide
 list is nonempty. The viewer follows Figma's 1199×610 proportions, side controls,
-400ms dissolve, dots, cover close control, Escape/backdrop dismissal, focus trap,
+gentle upward move-in, 400ms synchronized image/control dissolve, dots, cover close control, Escape/backdrop dismissal, focus trap,
 and focus restoration. It is hidden on mobile, matching the current design.
 Cart, Session, and Verizon use 27, 24, and 19 ordered slides respectively.
 
@@ -130,4 +130,14 @@ keyboard focus indication. Mobile Portfolio scrolling conceals the section borde
 under the header divider to avoid a doubled line.
 
 See [content-media-audit.md](content-media-audit.md) for the draft media migration
-and [figma-audit.md](figma-audit.md) for the unresolved native playback-mode check.
+and [figma-audit.md](figma-audit.md) for the confirmed playback correction and audit scope.
+
+The Process button shares the slogan row on desktop (143×50px, 16px Medium),
+with a 12px gap and centered alignment. Dark mode uses a white 60% backdrop;
+light mode retains the black 75% backdrop. The image, side controls, and dots
+begin their 400ms transition together rather than updating after the fade.
+
+Collections Portfolio is held invisible during the guided scroll, then its
+heading and visible cards use the shared Work entrance. User interruption also
+reveals the content; reduced motion skips the entrance. Placeholder cards use
+the same markers, and free scrolling remains available.

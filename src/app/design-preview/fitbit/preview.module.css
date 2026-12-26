@@ -1631,23 +1631,40 @@
 }
 
 /* Figma Process viewer: fixed slide area, side controls, and page dots. */
-.processButtonRow {
+.processButton {
   display: none;
 }
 @media (min-width: 960px) {
-  .processButtonRow {
+  .closing {
     display: flex;
-    justify-content: flex-end;
+    align-items: center;
+    gap: 12px;
   }
-  .processButtonRow > button {
-    border: 1px solid var(--border);
+  .closingCopy {
+    flex: 1;
+    min-width: 0;
+  }
+  .processButton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 143px;
+    width: 143px;
+    height: 50px;
+    border: 1px solid var(--ink);
     border-radius: 25px;
-    padding: 12px 20px;
-    font-size: 18px;
+    padding: 14px 24px;
+    font-size: 16px;
     line-height: 20px;
-    font-weight: 600;
+    font-weight: 500;
+    white-space: nowrap;
+    background: var(--surface);
+    color: var(--ink);
+    transition:
+      background-color 300ms ease-in-out,
+      color 300ms ease-in-out;
   }
-  .processButtonRow > button:hover {
+  .processButton:hover {
     background: var(--ink);
     color: var(--surface);
   }
@@ -1662,6 +1679,10 @@
   padding: 40px;
 }
 .processDialog {
+  position: relative;
+  transition:
+    background-color 400ms ease-in-out,
+    color 400ms ease-in-out;
   width: min(1199px, calc(100vw - 80px), calc((100dvh - 80px) * 1199 / 610));
   aspect-ratio: 1199/610;
   border-radius: 25px;
@@ -1750,4 +1771,23 @@
 .preview[data-input-modality="pointer"]
   .workTile[data-navigation-focus]:focus-visible {
   outline: none;
+}
+
+/* Match the page theme while keeping the black Process cover distinguishable. */
+@media (prefers-color-scheme: dark) {
+  .processBackdrop {
+    background: rgb(255 255 255 / 0.6);
+  }
+}
+.processArrow img,
+.processDialog :global(.slick-dots img) {
+  transition: filter 400ms ease-in-out;
+}
+.processDialog[data-reduced="true"],
+.processDialog[data-reduced="true"] .processArrow img,
+.processDialog[data-reduced="true"] :global(.slick-dots img) {
+  transition: none;
+}
+.collectionPortfolio[data-portfolio-revealing="true"] > * {
+  opacity: 0;
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { smoothScrollTo } from "./page-motion";
+import { cancelPageEntrance, enterPage, smoothScrollTo } from "./page-motion";
 import Image from "next/image";
 import Artwork from "./artwork";
 import styles from "./preview.module.css";
@@ -98,6 +98,7 @@ function Card({ project, onProject, onPrefetch }) {
   if (project.isPlaceholder)
     return (
       <article
+        data-page-enter
         className={styles.workTile}
         aria-label={`${project.name} — unpublished placeholder`}
       >
@@ -131,7 +132,13 @@ export function CollectionsPage({
   const [full, setFull] = useState(false);
   const portfolio = useRef(null);
   const scrolling = useRef(null);
-  useEffect(() => () => scrolling.current?.(), []);
+  useEffect(() => {
+    const element = portfolio.current;
+    return () => {
+      scrolling.current?.();
+      cancelPageEntrance(element);
+    };
+  }, []);
   const selected = (collection?.projectsCollection?.items || [])
     .map((item) => projects.find((project) => project.sys.id === item.sys.id))
     .filter(Boolean);
@@ -187,7 +194,20 @@ export function CollectionsPage({
                     scroller.getBoundingClientRect().top +
                     parseFloat(getComputedStyle(element).paddingTop) +
                     (window.matchMedia("(max-width: 959px)").matches ? 2 : 1);
-                  scrolling.current = smoothScrollTo(scroller, top, reduced);
+                  cancelPageEntrance(element);
+                  element.dataset.portfolioRevealing = "true";
+                  const reveal = () => {
+                    delete element.dataset.portfolioRevealing;
+                    if (
+                      element.isConnected &&
+                      scroller.dataset.active === "true"
+                    )
+                      enterPage(element, reduced, { viewportRoot: scroller });
+                  };
+                  scrolling.current = smoothScrollTo(scroller, top, reduced, {
+                    onComplete: reveal,
+                    onInterrupt: reveal,
+                  });
                 }),
               );
             }}
@@ -202,7 +222,7 @@ export function CollectionsPage({
         hidden={!full}
         className={styles.collectionPortfolio}
       >
-        <div className={styles.workIntro}>
+        <div className={styles.workIntro} data-page-enter>
           <h2>Portfolio</h2>
           <div>
             <p>Amazon • Walmart • Razer • IDEO • NewDeal</p>
@@ -218,6 +238,7 @@ export function CollectionsPage({
               key={project.sys.id}
               project={project}
               onProject={onProject}
+              onPrefetch={onPrefetch}
             />
           ))}
         </div>

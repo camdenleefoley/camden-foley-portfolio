@@ -90,13 +90,21 @@ export default function ProcessViewer({
           transition={{ duration: reduced ? 0 : 0.3 }}
           onClick={onClose}
         >
-          <div
+          <motion.div
             ref={dialog}
             role="dialog"
             aria-modal="true"
             aria-label={`${projectName} process`}
             className={styles.processDialog}
             data-cover={slide === 0}
+            data-reduced={reduced}
+            initial={reduced ? false : { y: "calc(50dvh + 50%)" }}
+            animate={{ y: 0 }}
+            exit={{ y: reduced ? 0 : "calc(50dvh + 50%)" }}
+            transition={{
+              duration: reduced ? 0 : 1.022,
+              ease: [0.22, 1, 0.36, 1],
+            }}
             onClick={(event) => event.stopPropagation()}
           >
             <Slider
@@ -107,7 +115,8 @@ export default function ProcessViewer({
               slidesToShow={1}
               slidesToScroll={1}
               onInit={() => setSlide(0)}
-              afterChange={setSlide}
+              beforeChange={(_, next) => setSlide(next)}
+              cssEase="ease-in-out"
               accessibility
               nextArrow={<ProcessArrow />}
               prevArrow={<ProcessArrow previous onClose={onClose} />}
@@ -133,6 +142,7 @@ export default function ProcessViewer({
                       asset.description ||
                       `${projectName} process slide ${index + 1}`
                     }
+                    priority={index === 0}
                     sizes="1080px"
                     controls={false}
                   />
@@ -142,7 +152,7 @@ export default function ProcessViewer({
             <span className={styles.srOnly} aria-live="polite">
               Slide {slide + 1} of {slides.length}
             </span>
-          </div>
+          </motion.div>
         </motion.div>
       )}
     </AnimatePresence>

@@ -31,3 +31,12 @@ is not evidence that all five public Collection routes have been integrated.
 
 Before launch, render each existing record through the shared template with its
 correct company presentation and verify direct entry, refresh, and project return.
+
+## Whole-deck verification
+
+A fresh read of all New project entries and assets verified all 18 nonempty
+Process decks: 414 linked slides across reused decks. Every reference resolves
+to a processed image; filenames/order/count match canonical Drive Process exports,
+with no missing or duplicate slide names. This verifies media/reference integrity,
+not a new editorial judgment of the content of every slide. No content changed
+during this read-only verification.

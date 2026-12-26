@@ -37,17 +37,17 @@ or that browser history, responsive scrolling, caching, or server access control
 can be verified in Figma. Those behaviors are checked in the website separately.
 No intentional archive, component variant, or project process viewer was deleted.
 
-## Native playback limitation
+## Native playback status
 
-Saved version: `2437322241401687302`, “Restore locked Work entrance consistency”.
-The connected Motion API exposes duration and keyframes but not the timeline
-Play once/Loop setting or prototype Motion autoplay preference. The computer-control
-helper could not start. Consequently repeated prototype playback has not been
-verified as fixed. In Figma, select the affected frame, open Motion → Timeline
-settings → Loop → Play once, then replay it. This remaining check must not be
-represented as a successful end-to-end prototype audit.
+Saved correction version: `2437322241401687302`, “Restore locked Work entrance consistency”.
+The user corrected Work/Info/Collections prototype playback in Figma and confirmed
+that the cycling stopped. Those playback settings were left untouched during the
+Process and Collections website refinements.
 
-The website's desktop project-body entrance is implemented and tested separately.
-Adding equivalent native project-body timelines is deferred until playback mode
-is verified, to avoid introducing more looping prototype content. Existing Process
-viewers and their native slide interactions were preserved.
+The Process closing row and its existing prototype interaction were re-read:
+143×50px button, 16/20px Medium typography, 12px gap beside the vertically centered
+slogan; opening uses MOVE_IN toward TOP with Gentle easing over approximately
+1.022 seconds. Website alignment and opening motion now follow that reference.
+The website additionally uses a light scrim in dark mode and synchronized 400ms
+slide/control transitions. Native overlay-background settings are read-only in
+the connected API; no duplicate overlay frames were created to simulate them.

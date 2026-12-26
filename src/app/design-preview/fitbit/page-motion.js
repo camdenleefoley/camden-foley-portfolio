@@ -68,7 +68,12 @@ export function tileTravelDuration(from, to) {
 
 const scrolls = new WeakMap();
 
-export function smoothScrollTo(scroller, target, reduced = false) {
+export function smoothScrollTo(
+  scroller,
+  target,
+  reduced = false,
+  { onComplete, onInterrupt } = {},
+) {
   scrolls.get(scroller)?.();
   const start = scroller.scrollTop;
   const destination = Math.max(
@@ -79,7 +84,7 @@ export function smoothScrollTo(scroller, target, reduced = false) {
   scroller.style.scrollSnapType = "none";
   scroller.dataset.snapAnimating = "true";
   let frame;
-  const cancel = () => {
+  const cancel = (event) => {
     cancelAnimationFrame(frame);
     ["wheel", "touchstart", "pointerdown", "keydown"].forEach((type) =>
       scroller.removeEventListener(type, cancel),
@@ -87,6 +92,7 @@ export function smoothScrollTo(scroller, target, reduced = false) {
     scroller.style.scrollSnapType = previousSnap;
     delete scroller.dataset.snapAnimating;
     if (scrolls.get(scroller) === cancel) scrolls.delete(scroller);
+    if (event) onInterrupt?.();
   };
   scrolls.set(scroller, cancel);
   const inputs = ["wheel", "touchstart", "pointerdown", "keydown"];
@@ -100,7 +106,10 @@ export function smoothScrollTo(scroller, target, reduced = false) {
       progress < 0.5 ? 4 * progress ** 3 : 1 - (-2 * progress + 2) ** 3 / 2;
     scroller.scrollTop = start + (destination - start) * eased;
     if (progress < 1) frame = requestAnimationFrame(step);
-    else cancel();
+    else {
+      cancel();
+      onComplete?.();
+    }
   };
   frame = requestAnimationFrame(step);
   return cancel;
