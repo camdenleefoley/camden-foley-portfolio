@@ -21,7 +21,10 @@ review preparation.
    visitors; retain explicit authenticated draft preview, site login, project
    locks, signed sessions, and existing deep links. Never expose the review-only
    draft endpoint by removing its production guard.
-5. Verify the resulting release candidate against real public URL paths in a
+5. Integrate all five existing Collection URLs (/amazon, /anduril, /samsclub,
+   /twelvesouth, /walmart) with their existing records and selected projects.
+   Review the updated draft media and desktop Process viewer before publishing.
+6. Verify the resulting release candidate against real public URL paths in a
    protected deployment. Check collection/project direct entry, refresh, navigation,
    unpublished/locked projects, no password fields in responses, and no draft leaks.
    The shared metadata base is configured for `https://www.camdenleefoley.com`;

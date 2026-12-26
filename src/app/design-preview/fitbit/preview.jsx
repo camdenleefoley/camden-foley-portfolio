@@ -15,6 +15,7 @@ import { InfoPage, CollectionsPage } from "./supporting-pages";
 import RichText from "@/app/_components/rich-text";
 import ProjectMedia from "@/app/_components/project-media";
 import styles from "./preview.module.css";
+import ProcessViewer from "./process-viewer";
 import { animateTile, intersectsViewport } from "./tile-transition";
 import { revealPanelBottom } from "./reveal-panel";
 
@@ -210,7 +211,11 @@ function Gallery({ section, reduced, last = false }) {
     setPosition(isFour ? 1 : expanded ? 1 : 2);
   };
   return (
-    <section className={styles.section} aria-label={text(section.title.json)}>
+    <section
+      data-page-enter
+      className={styles.section}
+      aria-label={text(section.title.json)}
+    >
       <div
         data-protected-media
         className={`${styles.desktopImages} ${isFour ? styles.fourImages : ""}`}
@@ -447,6 +452,7 @@ export default function FitbitPreview({
   const supportNavigate = useRef(null);
   const [ready, setReady] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [processOpen, setProcessOpen] = useState(false);
   const grid = useRef(null);
   const tile = useRef(null);
   const workArtwork = useRef(null);
@@ -463,9 +469,13 @@ export default function FitbitPreview({
   const reduced = useReducedMotion();
 
   function navigate(next, writeHistory = true, returnTo = "work") {
+    setProcessOpen(false);
     const returnCollection = !next && returnTo === "collections";
     const openingFromCollection = next && support.current === "collections";
     if (!next) {
+      cancelPageEntrance(
+        projectScroll.current?.querySelector("[data-project-body]"),
+      );
       setReady(true);
       projectRequest.current++;
       setLoading("");
@@ -586,10 +596,19 @@ export default function FitbitPreview({
         projectScroll.current
           ?.querySelector("[data-preview-title]")
           ?.focus({ preventScroll: true });
-      else returnTile?.focus({ preventScroll: true });
+      else {
+        if (returnTile) returnTile.dataset.navigationFocus = "true";
+        returnTile?.focus({ preventScroll: true });
+      }
     };
     if (shouldExpand) {
       const duration = tileTravelDuration(source, destination);
+      if (next && window.matchMedia("(min-width: 960px)").matches)
+        enterPage(
+          projectScroll.current.querySelector("[data-project-body]"),
+          reduced,
+          { viewportRoot: projectScroll.current, startDelay: duration * 0.55 },
+        );
       // Hide the destination's surroundings behind the moving tile, then
       // reveal them late so the overlay never appears pasted over a full page.
       const background = destinationRoot;
@@ -622,6 +641,12 @@ export default function FitbitPreview({
           : grid.current
         : projectScroll.current;
       source.style.visibility = "visible";
+      if (next && window.matchMedia("(min-width: 960px)").matches)
+        enterPage(
+          projectScroll.current.querySelector("[data-project-body]"),
+          reduced,
+          { viewportRoot: projectScroll.current, startDelay: 250 },
+        );
       const options = { duration: 600, easing: "ease-in-out", fill: "both" };
       const animations = [
         target.animate([{ opacity: 0 }, { opacity: 1 }], options),
@@ -688,6 +713,9 @@ export default function FitbitPreview({
       const data = await loadProject(summary);
       if (!mounted.current || requestId !== projectRequest.current) return;
       cancel.current?.();
+      cancelPageEntrance(
+        projectScroll.current?.querySelector("[data-project-body]"),
+      );
       queued.current = null;
       collectionOrigin.current =
         Boolean(origin?.closest("#preview-support")) ||
@@ -738,6 +766,10 @@ export default function FitbitPreview({
   }
 
   function showSupport(next, writeHistory = true) {
+    setProcessOpen(false);
+    cancelPageEntrance(
+      projectScroll.current?.querySelector("[data-project-body]"),
+    );
     projectRequest.current++;
     setLoading("");
     queued.current = null;
@@ -771,7 +803,11 @@ export default function FitbitPreview({
   });
   useLayoutEffect(() => {
     mounted.current = true;
-    const entranceRoots = [grid.current, supportScroll.current];
+    const entranceRoots = [
+      grid.current,
+      supportScroll.current,
+      projectScroll.current?.querySelector("[data-project-body]"),
+    ];
     const initial = location.hash === "#fitbit";
     view.current = initial;
     // Read the browser-only hash before paint to avoid flashing the wrong view.
@@ -841,10 +877,17 @@ export default function FitbitPreview({
   }, [initialProject.slug, projects]);
 
   useLayoutEffect(() => {
-    if (ready && !view.current)
+    if (!ready) return;
+    if (!view.current)
       enterPage(
         support.current ? supportScroll.current : grid.current,
         reduced,
+      );
+    else if (window.matchMedia("(min-width: 960px)").matches)
+      enterPage(
+        projectScroll.current?.querySelector("[data-project-body]"),
+        reduced,
+        { viewportRoot: projectScroll.current },
       );
   }, [ready, reduced]);
 
@@ -894,6 +937,13 @@ export default function FitbitPreview({
   return (
     <div
       className={styles.preview}
+      data-input-modality="pointer"
+      onPointerDownCapture={(event) => {
+        event.currentTarget.dataset.inputModality = "pointer";
+      }}
+      onKeyDownCapture={(event) => {
+        event.currentTarget.dataset.inputModality = "keyboard";
+      }}
       data-ready={ready}
       aria-busy={busy || !!loading}
       onContextMenu={(event) => {
@@ -1070,6 +1120,13 @@ export default function FitbitPreview({
                 reduced={reduced}
               />
             ))}
+            {project.processSlidesCollection?.items?.length > 0 && (
+              <div className={styles.processButtonRow} data-page-enter>
+                <button onClick={() => setProcessOpen(true)}>
+                  PROCESS&nbsp; →
+                </button>
+              </div>
+            )}
             <div data-project-closing className={styles.closing}>
               <Copy document={project.closing} />
             </div>
@@ -1101,6 +1158,14 @@ export default function FitbitPreview({
           />
         ) : null}
       </main>
+      <ProcessViewer
+        key={project.sys.id}
+        open={processOpen}
+        onClose={() => setProcessOpen(false)}
+        slides={project.processSlidesCollection?.items?.filter(Boolean) || []}
+        projectName={project.name}
+        reduced={reduced}
+      />
       {loading ? (
         <div className={styles.srOnly} role="status">
           Loading {loading}…

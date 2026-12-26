@@ -186,7 +186,7 @@ export function CollectionsPage({
                     element.getBoundingClientRect().top -
                     scroller.getBoundingClientRect().top +
                     parseFloat(getComputedStyle(element).paddingTop) +
-                    1;
+                    (window.matchMedia("(max-width: 959px)").matches ? 2 : 1);
                   scrolling.current = smoothScrollTo(scroller, top, reduced);
                 }),
               );

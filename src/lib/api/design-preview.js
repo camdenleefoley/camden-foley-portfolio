@@ -19,6 +19,7 @@ export async function getDesignProject(slug) {
     `query { projectCollection(where:{slug:${JSON.stringify(design.slug)}},preview:true,limit:1){items{
       sys{id} name slug client date tags brief{json} highlights{json} role{json} closing{json}
       heroImage{url width height description contentType}
+      processSlidesCollection(limit:50){items{sys{id} url width height description contentType}}
       sectionsCollection(limit:25){items{sys{id} title{json} subtitle description{json} reverseDesktopImages
         projectSectionImagesCollection(limit:10){items{sys{id} name description{json}
           desktopImage{url width height description contentType} mobileImage{url width height description contentType}
@@ -105,6 +106,7 @@ export async function getFitbitPreview() {
       highlights: project.highlights,
       role: project.role,
       closing: project.closing,
+      processSlidesCollection: project.processSlidesCollection,
     },
     projects: cards,
     footerLinks: site.footerLinksCollection.items.map((link) => ({

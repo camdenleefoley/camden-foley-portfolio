@@ -48,6 +48,7 @@ sessions. Do not create anonymous sharing links to bypass this boundary.
 | `src/app/design-preview/fitbit/supporting-pages.jsx` | Info and Collections                              |
 | `src/app/design-preview/fitbit/artwork.jsx`          | Shared project artwork                            |
 | `src/app/design-preview/fitbit/four-image-stage.jsx` | Masked mobile four-image expansion and carousel   |
+| `src/app/design-preview/fitbit/process-viewer.jsx`   | Desktop Process overlay using existing CMS slides |
 | `src/app/design-preview/fitbit/page-motion.js`       | Shared entrances and interruptible scrolling      |
 | `src/app/design-preview/fitbit/tile-transition.js`   | Measured tile overlay and text layers             |
 | `src/app/design-preview/fitbit/reveal-panel.js`      | Expansion/collapse scroll geometry                |
@@ -113,3 +114,20 @@ The public website's existing published-content checks and seven currently
 published locked-project flags are unchanged. The unlocked review does not verify
 that the redesigned public lock UI is integrated; that is still a release gate.
 See [figma-audit.md](figma-audit.md) for the file-organization audit scope.
+
+## Process and media review
+
+Desktop project pages expose PROCESS when their existing Contentful Process slide
+list is nonempty. The viewer follows Figma's 1199×610 proportions, side controls,
+400ms dissolve, dots, cover close control, Escape/backdrop dismissal, focus trap,
+and focus restoration. It is hidden on mobile, matching the current design.
+Cart, Session, and Verizon use 27, 24, and 19 ordered slides respectively.
+
+Desktop right-column content enters late in the hero transition or on direct
+project entry; mobile retains its stacked presentation without this extra entrance.
+Pointer navigation suppresses the returned tile's focus outline while preserving
+keyboard focus indication. Mobile Portfolio scrolling conceals the section border
+under the header divider to avoid a doubled line.
+
+See [content-media-audit.md](content-media-audit.md) for the draft media migration
+and [figma-audit.md](figma-audit.md) for the unresolved native playback-mode check.

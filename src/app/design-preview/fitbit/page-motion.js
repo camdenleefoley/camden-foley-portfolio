@@ -6,11 +6,15 @@ export function cancelPageEntrance(root) {
 
 // Each visible group starts entirely below the scroll viewport. The shared
 // transform/opacity animation does not change layout or the tile overlay.
-export function enterPage(root, reduced = false) {
+export function enterPage(
+  root,
+  reduced = false,
+  { viewportRoot = root, startDelay = 0 } = {},
+) {
   if (!root) return;
   cancelPageEntrance(root);
   if (reduced) return;
-  const viewport = root.getBoundingClientRect();
+  const viewport = viewportRoot.getBoundingClientRect();
   const bottom = Math.min(viewport.bottom, window.innerHeight);
   const targets = [...root.querySelectorAll("[data-page-enter]")]
     .map((element) => ({ element, box: element.getBoundingClientRect() }))
@@ -29,7 +33,7 @@ export function enterPage(root, reduced = false) {
       ],
       {
         duration: 1100,
-        delay: Math.min(index * 50, 300),
+        delay: startDelay + Math.min(index * 50, 300),
         easing: "cubic-bezier(0.22, 0.8, 0.25, 1)",
         fill: "both",
       },
