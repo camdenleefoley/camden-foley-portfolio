@@ -15,6 +15,12 @@ export default function UnlockIcon({ state, reduced }) {
   const transition = reduced
     ? { duration: 0 }
     : { type: "spring", duration: DURATION, bounce: 0 };
+  // Keep the glyph handoff brief: a full spring-length crossfade leaves two
+  // translucent symbols overlapping while the group rotates into place.
+  const glyphTransition = {
+    ...transition,
+    opacity: { duration: reduced ? 0 : 0.14, ease: "easeInOut" },
+  };
   return (
     <svg
       width="60"
@@ -68,7 +74,7 @@ export default function UnlockIcon({ state, reduced }) {
             ),
             opacity: denied ? 0 : 1,
           }}
-          transition={transition}
+          transition={glyphTransition}
         />
         <motion.path
           data-unlock-cross
@@ -80,7 +86,7 @@ export default function UnlockIcon({ state, reduced }) {
             scaleX: denied ? 1 : 11 / 16.106502532958984,
             scaleY: denied ? 1 : 11 / 15.556396484375,
           }}
-          transition={transition}
+          transition={glyphTransition}
         />
       </motion.g>
     </svg>

@@ -148,10 +148,16 @@ IDs are preserved. The separate working PSD contains six named groups with
 transparent mark and background layers; current source SVGs are retained in
 Drive for scalable edits. Both the original files and the first review exports
 were copied into dated archives before replacement. Original Contentful was not
-edited. The Drive README retains the desktop organization-review action item.
+edited. Operational notes and the desktop organization-review action item stay in the
+website release backup; asset folders contain only working/final/source assets.
 
 The owner explicitly approved direct live updates on December 27. Production
 release verification is recorded in the release backup; author-review routes
 remain unavailable in Production. The glyph regression check measures visible
 path outlines in all four states on mobile/desktop in light/dark themes, alongside
 continuous rotation, arm morphing, and real password authentication.
+
+The denied/retry glyph handoff uses a brief 140ms opacity blend, keeping the
+existing 1.2501229s spring rotation and checkmark timing. This avoids prolonged
+translucent arrow/X overlap without changing authentication or centered endpoints.
+The Collection eyebrow remains “A Collection for …” by owner choice.
