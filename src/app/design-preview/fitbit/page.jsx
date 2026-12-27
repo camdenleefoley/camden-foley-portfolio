@@ -8,13 +8,17 @@ export const metadata = {
   robots: { index: false, follow: false },
 };
 
-export default async function Page() {
+export default async function Page({ searchParams }) {
   // A review link must never become an unprotected draft-content route on live.
   if (
     process.env.VERCEL_ENV === "production" ||
     process.env.CONTENTFUL_ENVIRONMENT_ID !== "camden-foley-portfolio-new"
   )
     notFound();
-  const data = await getFitbitPreview();
+  const query = await searchParams;
+  const slug = query.collection ?? "amazon";
+  if (typeof slug !== "string" || !/^[a-z0-9-]+$/.test(slug)) notFound();
+  const data = await getFitbitPreview(slug);
+  if (!data) notFound();
   return <PortfolioShell {...data} review />;
 }

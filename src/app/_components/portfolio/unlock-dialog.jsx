@@ -2,13 +2,8 @@
 import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import styles from "./portfolio.module.css";
+import UnlockIcon from "./unlock-icon";
 const STATE_DURATION = 1.2501229;
-const icons = {
-  unfilled: "submit",
-  filled: "filled",
-  denied: "denied",
-  accepted: "accepted",
-};
 export default function UnlockDialog({
   project,
   onClose,
@@ -122,14 +117,6 @@ export default function UnlockDialog({
       if (mounted.current) setPending(false);
     }
   }
-  const icon =
-    state === "unfilled"
-      ? "unfilled"
-      : state === "denied"
-        ? "denied"
-        : state === "accepted"
-          ? "accepted"
-          : "filled";
   return (
     <motion.div
       className={styles.unlockBackdrop}
@@ -186,19 +173,7 @@ export default function UnlockDialog({
                     : "Unlock project"
             }
           >
-            {Object.entries(icons).map(([name, file]) => (
-              <motion.img
-                key={name}
-                src={"/design-preview/unlock-" + file + ".svg"}
-                alt=""
-                initial={false}
-                animate={{ opacity: name === icon ? 1 : 0 }}
-                transition={{
-                  duration: reduced ? 0 : STATE_DURATION,
-                  ease: "easeInOut",
-                }}
-              />
-            ))}
+            <UnlockIcon state={state} reduced={reduced} />
           </button>
         </form>
         <p

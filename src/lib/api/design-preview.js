@@ -7,6 +7,7 @@ import {
 import { getProject } from "@/lib/api/projects";
 import { getSite } from "@/lib/api/site";
 import { getPage } from "@/lib/api/pages";
+import { getCollectionCompanyName } from "@/lib/api/collections";
 import workDesign from "@/lib/work-design.json";
 
 export async function getDesignProject(slug) {
@@ -19,7 +20,7 @@ export async function getDesignProject(slug) {
 
 // Only the isolated design-review route reads drafts. The live routes keep using
 // the Delivery API and the existing password/session checks.
-export async function getFitbitPreview() {
+export async function getFitbitPreview(collectionSlug = "amazon") {
   const [project, workResponse, site, infoPage, collectionResponse] =
     await Promise.all([
       getProject("ndd-x-fitbit_fitness-trackers", true),
@@ -30,7 +31,7 @@ export async function getFitbitPreview() {
       getSite(process.env.SITE_ID),
       getPage("info", true),
       fetchGraphQL(
-        `query { collectionCollection(where:{slug:"/amazon"},preview:true,limit:1){items{sys{id} name description slug heroImage{url width height description contentType} projectsCollection(limit:10){items{sys{id}}}}}}`,
+        `query { collectionCollection(where:{slug:${JSON.stringify("/" + collectionSlug)}},preview:true,limit:1){items{sys{id} name description slug heroImage{url width height description contentType} projectsCollection(limit:10){items{sys{id}}}}}}`,
         true,
       ),
     ]);
@@ -67,9 +68,17 @@ export async function getFitbitPreview() {
       isPlaceholder: design.isPlaceholder,
     };
   });
+  const collection = extractEntries(
+    collectionResponse,
+    "collectionCollection",
+  )?.[0];
+  if (!collection) return null;
   return {
     info: infoPage?.sectionsCollection?.items?.[0],
-    collection: extractEntries(collectionResponse, "collectionCollection")?.[0],
+    collection: {
+      ...collection,
+      companyName: getCollectionCompanyName(collection.name),
+    },
     project: {
       sys: project.sys,
       slug: project.slug,

@@ -94,7 +94,7 @@ reported intermittent phone lag has not been reproduced conclusively; actual
 phone/Safari review remains necessary. Figma motion track checks do not establish
 that every browser interaction is reproduced in the Figma prototype.
 
-The proposed replacement Info body copy remains unapplied pending review.
+The exact approved Info body is published and preserved as two paragraphs.
 See [launch-checklist.md](launch-checklist.md) for release preparation and gates.
 
 ## Navigation data integrity
@@ -150,3 +150,19 @@ including rich-text bold spans; its line box is vertically centered on the 50px 
 Public release integration and verification are recorded in [launch-checklist.md](launch-checklist.md).
 The live order comes from existing Contentful displayOrder/isPlaceholder fields.
 Review JSON remains only an author-review allowlist; it is not the public content source.
+
+
+## Collection mark review
+
+Review any existing Collection draft with:
+`/design-preview/fitbit?collection=<slug>#collections`, using amazon, anduril,
+samsclub, twelvesouth, or walmart. The existing New records supply the draft
+greetings, standardized introduction, and standalone marks. This route remains
+404 on Production and protected by Vercel Authentication on the review deployment.
+Use the preview deployment root Work page to test real locked-project password
+states; the author-review route intentionally unlocks completed projects.
+
+The owner approved direct live updates on December 27. Current official logo
+exports and the layered working file are in Drive with verified, dated archives.
+The same existing Collection records and asset IDs are used for publication;
+Original remains the backup. See the launch checklist for release verification.

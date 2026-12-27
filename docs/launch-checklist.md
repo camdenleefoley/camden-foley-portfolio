@@ -122,3 +122,36 @@ focus treatment replaces the browser's blue ring. Denied/retry/accepted feedback
 keeps the 350 × 100px shell and 60px button fixed, announces status to assistive
 technology, and adds no visible error-message block. Existing server password
 verification and signed sessions are unchanged.
+
+
+## Collection marks and vector-state refinement
+
+The password indicator now keeps one SVG vector group mounted. It uses the
+centered Figma vector geometry and rotations (arrow −135°, denied 0°, accepted −45°),
+interpolates the elbow arm into the checkmark, and transitions the denied cross
+within that moving group. The Slow-style spring retains the existing 1.2501229s
+settle and 450ms accepted hold; reduced motion remains immediate. This replaces
+whole-image crossfades rather than changing authentication or state semantics.
+
+All five Collection records use the same approved introduction. Their existing
+greeting field stores short single-line Hi/Hello variants measured at 320px,
+without reducing heading font size. The derived company label recognizes Hi as
+well as Hello/Welcome; interview-role labels remain a future editorial choice.
+Every Collection logo now comes from its existing Contentful hero asset, with no
+Amazon-specific override.
+
+Current official vectors replace the outdated Sam’s Club, Twelve South, and
+Walmart marks; Amazon restores the original orange Figma tile and Anduril stays
+unchanged. Walmart uses current True Blue (#0053E2) and Spark Yellow (#FFC220),
+and Sam’s Club uses current blue (#0A6CFF). Existing Contentful and Drive asset
+IDs are preserved. The separate working PSD contains six named groups with
+transparent mark and background layers; current source SVGs are retained in
+Drive for scalable edits. Both the original files and the first review exports
+were copied into dated archives before replacement. Original Contentful was not
+edited. The Drive README retains the desktop organization-review action item.
+
+The owner explicitly approved direct live updates on December 27. Production
+release verification is recorded in the release backup; author-review routes
+remain unavailable in Production. The glyph regression check measures visible
+path outlines in all four states on mobile/desktop in light/dark themes, alongside
+continuous rotation, arm morphing, and real password authentication.
