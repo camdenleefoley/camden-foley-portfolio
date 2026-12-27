@@ -147,3 +147,8 @@ with a transparent mark and background. Five website-used source exports total
 about 106 KB versus 207 KB previously. The old PNGs and original master remain in
 the dated archive; Original Contentful was not edited. The Drive README retains
 the user's desktop review action item for working/final/archive organization.
+
+Publication status for this Collection/vector refinement: staged for protected
+preview only. Automatic approval review blocked publication pending explicit
+owner approval. Drive and Figma edits are complete; website production code and
+Contentful publication remain unchanged for this batch until approval.

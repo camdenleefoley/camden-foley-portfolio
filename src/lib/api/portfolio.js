@@ -3,7 +3,7 @@ import { draftMode } from "next/headers";
 import { fetchGraphQL, extractEntries } from "@/lib/utils/contentful";
 import { getSite } from "@/lib/api/site";
 import { getPage } from "@/lib/api/pages";
-import { getCollection } from "@/lib/api/collections";
+import { getCollection, getCollectionCompanyName } from "@/lib/api/collections";
 import {
   isLoggedIn,
   getUnlockedProjects,
@@ -85,9 +85,7 @@ export async function getPortfolioData({ slug, collectionSlug } = {}) {
     collection: collection
       ? {
           ...collection,
-          companyName: collection.name
-            .replace(/^(Hi|Hello|Welcome)\s+/i, "")
-            .replace(/(?:\s+folks)?!$/, ""),
+          companyName: getCollectionCompanyName(collection.name),
         }
       : null,
     access: { siteAccess, unlockedProjects },

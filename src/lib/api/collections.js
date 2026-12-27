@@ -1,5 +1,8 @@
 import { fetchGraphQL, extractEntries } from "@/lib/utils/contentful";
 
+export const getCollectionCompanyName = (name = "") =>
+  name.replace(/^(Hi|Hello|Welcome)\s+/i, "").replace(/(?:\s+folks)?!$/, "");
+
 const COLLECTION_GRAPHQL_FIELDS = `
     sys {
         id
