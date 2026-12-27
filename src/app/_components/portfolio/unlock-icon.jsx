@@ -44,16 +44,16 @@ export default function UnlockIcon({ state, reduced }) {
         style={{ originX: 0, originY: 0, transformBox: "view-box" }}
         animate={{
           x: denied
-            ? 23.63603896932107
+            ? 22.22182540694798
             : accepted
               ? 17.928932189941406
               : 26.818019484660535,
           y: denied
-            ? 37.77817459305202
+            ? 23.63603896932107
             : accepted
               ? 31.110912703473986
               : 37.77817459305202,
-          rotate: accepted ? -45 : -135,
+          rotate: denied || accepted ? -45 : -135,
           fill: filled ? "var(--surface)" : "var(--ink)",
         }}
         transition={transition}

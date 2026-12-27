@@ -128,7 +128,7 @@ verification and signed sessions are unchanged.
 
 The password indicator now keeps one SVG vector group mounted. It uses the
 centered vector geometry and retains the arrow-to-checkmark rotation
-(−135° to −45°). The denied X retains the arrow orientation and grows its
+(−135° to −45°). The denied X shares the checkmark’s 90° turn and spring timing while growing its
 opposite two arms from the same elbow path; retry retracts those arms. The Slow-style spring retains the existing 1.2501229s
 settle and 450ms accepted hold; reduced motion remains immediate. This replaces
 whole-image crossfades rather than changing authentication or state semantics.
