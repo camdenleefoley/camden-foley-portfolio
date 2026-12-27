@@ -78,3 +78,22 @@ sequence. This measures deferred downloads, not a guarantee of a particular
 frame rate on every device. Full GIFs still load when their visible content is
 ready to play; converting large originals to video remains a possible future
 content optimization.
+
+
+### Automatic video previews
+
+Silent inline videos use their opening frame as a still preview. The browser
+fetches metadata/initial frame only for an eligible visible view, derives a
+bounded cached poster, and waits for navigation/gallery motion to finish before
+playback. Fine-pointer desktop previews play on hover or keyboard focus; touch
+previews play once settled. Leaving hover, hiding the view, or moving offscreen
+pauses playback and returns silent previews to their opening frame. Four-image
+overviews remain still. Reduced-motion users retain a still preview, and blocked
+autoplay exposes native play controls. Existing manually controlled videos keep
+their controls and signed project access is unchanged.
+
+MP4s can replace existing media references without a separate poster upload or
+project-specific code. A first visit still needs enough video data to decode the
+opening frame; browser preload behavior and MP4 encoding determine transfer size.
+No published media was swapped for this feature: an existing Fitbit MP4 was
+injected into browser-only test responses to verify desktop and touch playback.
