@@ -152,7 +152,7 @@ The live order comes from existing Contentful displayOrder/isPlaceholder fields.
 Review JSON remains only an author-review allowlist; it is not the public content source.
 
 
-## Collection mark review — pending publication approval
+## Collection mark review
 
 Review any existing Collection draft with:
 `/design-preview/fitbit?collection=<slug>#collections`, using amazon, anduril,
@@ -162,6 +162,7 @@ greetings, standardized introduction, and standalone marks. This route remains
 Use the preview deployment root Work page to test real locked-project password
 states; the author-review route intentionally unlocks completed projects.
 
-Drive working/final files and their verified archive are prepared. No staged
-Contentful asset or Collection entry in this batch has been published. Automatic
-approval review requires explicit owner approval before the website changes go live.
+The owner approved direct live updates on December 27. Current official logo
+exports and the layered working file are in Drive with verified, dated archives.
+The same existing Collection records and asset IDs are used for publication;
+Original remains the backup. See the launch checklist for release verification.

@@ -39,10 +39,20 @@ export default function UnlockIcon({ state, reduced }) {
       <motion.g
         data-unlock-glyph
         initial={false}
-        style={{ transformOrigin: "0px 0px" }}
+        // Motion's SVG renderer derives transform-origin from originX/Y; a CSS
+        // transformOrigin alone is replaced by its default bounding-box center.
+        style={{ originX: 0, originY: 0 }}
         animate={{
-          x: denied ? 22 : accepted ? 19 : 28,
-          y: denied ? 22 : accepted ? 31 : 37.278076171875,
+          x: denied
+            ? 21.946748733520508
+            : accepted
+              ? 17.928932189941406
+              : 26.818019484660535,
+          y: denied
+            ? 22.2218017578125
+            : accepted
+              ? 31.110912703473986
+              : 37.77817459305202,
           rotate: denied ? 0 : accepted ? -45 : -135,
           fill: filled ? "var(--surface)" : "var(--ink)",
         }}
@@ -64,7 +74,7 @@ export default function UnlockIcon({ state, reduced }) {
           data-unlock-cross
           d={cross}
           initial={false}
-          style={{ transformOrigin: "0px 0px" }}
+          style={{ originX: 0, originY: 0 }}
           animate={{
             opacity: denied ? 1 : 0,
             scaleX: denied ? 1 : 11 / 16.106502532958984,

@@ -127,7 +127,7 @@ verification and signed sessions are unchanged.
 ## Collection marks and vector-state refinement
 
 The password indicator now keeps one SVG vector group mounted. It uses the
-existing Figma positions and rotations (arrow −135°, denied 0°, accepted −45°),
+centered Figma vector geometry and rotations (arrow −135°, denied 0°, accepted −45°),
 interpolates the elbow arm into the checkmark, and transitions the denied cross
 within that moving group. The Slow-style spring retains the existing 1.2501229s
 settle and 450ms accepted hold; reduced motion remains immediate. This replaces
@@ -140,15 +140,18 @@ well as Hello/Welcome; interview-role labels remain a future editorial choice.
 Every Collection logo now comes from its existing Contentful hero asset, with no
 Amazon-specific override.
 
-Existing marks were extracted from authorized Drive artwork only after verified
-archive copies. Six existing PNG Drive IDs were updated in place (including both
-Walmart palette variants); the separate layered working PSD has six groups, each
-with a transparent mark and background. Five website-used source exports total
-about 106 KB versus 207 KB previously. The old PNGs and original master remain in
-the dated archive; Original Contentful was not edited. The Drive README retains
-the user's desktop review action item for working/final/archive organization.
+Current official vectors replace the outdated Sam’s Club, Twelve South, and
+Walmart marks; Amazon restores the original orange Figma tile and Anduril stays
+unchanged. Walmart uses current True Blue (#0053E2) and Spark Yellow (#FFC220),
+and Sam’s Club uses current blue (#0A6CFF). Existing Contentful and Drive asset
+IDs are preserved. The separate working PSD contains six named groups with
+transparent mark and background layers; current source SVGs are retained in
+Drive for scalable edits. Both the original files and the first review exports
+were copied into dated archives before replacement. Original Contentful was not
+edited. The Drive README retains the desktop organization-review action item.
 
-Publication status for this Collection/vector refinement: staged for protected
-preview only. Automatic approval review blocked publication pending explicit
-owner approval. Drive and Figma edits are complete; website production code and
-Contentful publication remain unchanged for this batch until approval.
+The owner explicitly approved direct live updates on December 27. Production
+release verification is recorded in the release backup; author-review routes
+remain unavailable in Production. The glyph regression check measures visible
+path outlines in all four states on mobile/desktop in light/dark themes, alongside
+continuous rotation, arm morphing, and real password authentication.
