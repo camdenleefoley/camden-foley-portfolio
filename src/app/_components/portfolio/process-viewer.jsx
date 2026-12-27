@@ -122,6 +122,12 @@ export default function ProcessViewer({
               duration: reduced ? 0 : BOOK_DURATION,
               ease: BOOK_ENTER_EASE,
             }}
+            onAnimationStart={() => {
+              if (dialog.current) dialog.current.dataset.mediaMoving = "true";
+            }}
+            onAnimationComplete={() => {
+              if (dialog.current) delete dialog.current.dataset.mediaMoving;
+            }}
             onClick={(event) => event.stopPropagation()}
           >
             <Slider
@@ -132,7 +138,13 @@ export default function ProcessViewer({
               slidesToShow={1}
               slidesToScroll={1}
               onInit={() => setSlide(0)}
-              beforeChange={(_, next) => setSlide(next)}
+              beforeChange={(_, next) => {
+                setSlide(next);
+                if (dialog.current) dialog.current.dataset.mediaMoving = "true";
+              }}
+              afterChange={() => {
+                if (dialog.current) delete dialog.current.dataset.mediaMoving;
+              }}
               cssEase="ease-in-out"
               accessibility
               nextArrow={<ProcessArrow />}

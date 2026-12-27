@@ -99,8 +99,24 @@ export function animateTile({ from, to, host, duration = 800, onFinish }) {
     const original = from.querySelectorAll("video")[i];
     video.muted = true;
     video.playsInline = true;
-    if (original?.currentTime) video.currentTime = original.currentTime;
-    video.play().catch(() => {});
+    video.removeAttribute("autoplay");
+    video.pause();
+    if (original?.readyState >= 2) {
+      try {
+        const frame = document.createElement("canvas");
+        const scale = Math.min(1, 1024 / original.videoWidth);
+        frame.width = original.videoWidth * scale;
+        frame.height = original.videoHeight * scale;
+        frame
+          .getContext("2d")
+          .drawImage(original, 0, 0, frame.width, frame.height);
+        video.poster = frame.toDataURL("image/jpeg", 0.85);
+        video.removeAttribute("src");
+        video.load();
+      } catch {
+        if (original.poster) video.poster = original.poster;
+      }
+    }
   });
   const lines = [".tile-title", ".tile-company", ".tile-tags"].map(
     (selector) => {

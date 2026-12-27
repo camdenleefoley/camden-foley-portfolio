@@ -53,8 +53,28 @@ private snapshots, credentials, browser sessions, or password-bearing test data.
 
 ## Intentional boundaries
 
-Amazon placeholders remain unpublished. The later proposed replacement Info copy
-remains unapplied: this release keeps the text approved in the preview and Figma.
+Amazon placeholders remain unpublished. The exact two-paragraph replacement Info
+copy was subsequently applied to the existing New lockup, published, and synced
+to all four current desktop/mobile Figma text layers; archives were preserved.
 New photos or Fitbit videos not supplied for this release are separate content work.
 Actual-device Safari review is supplied by the user's approved mobile review;
 automated browser checks do not substitute for every physical device.
+
+
+## Animated-media follow-up
+
+The shared media renderer shows a static JPEG derivative of each existing Contentful
+GIF while page, tile, gallery, or Process motion is running. It loads the original
+GIF only after motion settles and the image is visible; hidden views, inactive
+slides, offscreen images, and background content behind a modal show the poster.
+Four-image overview thumbnails stay still. Videos pause outside the active view,
+and transition clones use a still frame rather than starting another video.
+No source media, Contentful asset IDs, or project content links were replaced.
+
+Mobile and desktop browser checks verified motion gating, visible GIF playback,
+and offscreen/hidden pausing. In a cold Work-to-Returns opening comparison,
+animated GIF transfers fell from roughly 12.8 MB to zero during the opening
+sequence. This measures deferred downloads, not a guarantee of a particular
+frame rate on every device. Full GIFs still load when their visible content is
+ready to play; converting large originals to video remains a possible future
+content optimization.

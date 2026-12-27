@@ -1,5 +1,6 @@
 "use client";
 
+import { useRef, useEffect } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import ProjectMedia from "@/app/_components/project-media";
 import styles from "./portfolio.module.css";
@@ -42,7 +43,26 @@ export default function FourImageStage({
   onOpen,
   onClose,
 }) {
-  const media = (item) => {
+  const stage = useRef(null),
+    deadline = useRef(0),
+    timer = useRef(null);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const startMotion = () => {
+    deadline.current = performance.now() + (reduced ? 0 : 500);
+    if (stage.current) stage.current.dataset.mediaMoving = "true";
+    clearTimeout(timer.current);
+    timer.current = setTimeout(
+      () => {
+        if (stage.current) delete stage.current.dataset.mediaMoving;
+      },
+      reduced ? 0 : 550,
+    );
+  };
+  const endMotion = () => {
+    if (performance.now() >= deadline.current - 25 && stage.current)
+      delete stage.current.dataset.mediaMoving;
+  };
+  const media = (item, animate = false) => {
     const asset = item.mobileImage || item.desktopImage;
     return (
       <ProjectMedia
@@ -52,12 +72,13 @@ export default function FourImageStage({
         height={asset.height}
         alt={asset.description || item.name}
         controls={false}
+        animate={animate}
         sizes="100vw"
       />
     );
   };
   return (
-    <div className={styles.fourStage} data-grid-open={open}>
+    <div ref={stage} className={styles.fourStage} data-grid-open={open}>
       <motion.div
         className={styles.fourGridLayer}
         inert={open}
@@ -107,9 +128,11 @@ export default function FourImageStage({
             }}
             exit="exit"
             transition={{ duration: reduced ? 0 : 0.5, ease: "easeInOut" }}
+            onAnimationStart={startMotion}
+            onAnimationComplete={endMotion}
             onClick={onClose}
           >
-            {media(items[active])}
+            {media(items[active], true)}
           </motion.button>
         )}
       </AnimatePresence>
