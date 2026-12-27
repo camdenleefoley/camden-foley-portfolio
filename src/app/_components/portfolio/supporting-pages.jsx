@@ -148,9 +148,7 @@ export function CollectionsPage({
             <span>A COLLECTION FOR {collection?.companyName || "AMAZON"}</span>
             <Image
               src={
-                collection?.slug === "/amazon" || !collection?.heroImage
-                  ? "/design-preview/amazon-icon.png"
-                  : collection.heroImage.url
+                collection?.heroImage?.url || "/design-preview/amazon-icon.png"
               }
               width={50}
               height={50}

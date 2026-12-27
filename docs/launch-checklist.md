@@ -122,3 +122,28 @@ focus treatment replaces the browser's blue ring. Denied/retry/accepted feedback
 keeps the 350 × 100px shell and 60px button fixed, announces status to assistive
 technology, and adds no visible error-message block. Existing server password
 verification and signed sessions are unchanged.
+
+
+## Collection marks and vector-state refinement
+
+The password indicator now keeps one SVG vector group mounted. It uses the
+existing Figma positions and rotations (arrow −135°, denied 0°, accepted −45°),
+interpolates the elbow arm into the checkmark, and transitions the denied cross
+within that moving group. The Slow-style spring retains the existing 1.2501229s
+settle and 450ms accepted hold; reduced motion remains immediate. This replaces
+whole-image crossfades rather than changing authentication or state semantics.
+
+All five Collection records use the same approved introduction. Their existing
+greeting field stores short single-line Hi/Hello variants measured at 320px,
+without reducing heading font size. The derived company label recognizes Hi as
+well as Hello/Welcome; interview-role labels remain a future editorial choice.
+Every Collection logo now comes from its existing Contentful hero asset, with no
+Amazon-specific override.
+
+Existing marks were extracted from authorized Drive artwork only after verified
+archive copies. Six existing PNG Drive IDs were updated in place (including both
+Walmart palette variants); the separate layered working PSD has six groups, each
+with a transparent mark and background. Five website-used source exports total
+about 106 KB versus 207 KB previously. The old PNGs and original master remain in
+the dated archive; Original Contentful was not edited. The Drive README retains
+the user's desktop review action item for working/final/archive organization.

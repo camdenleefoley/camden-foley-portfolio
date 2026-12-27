@@ -1863,7 +1863,7 @@
   height: 60px;
   border-radius: 50%;
 }
-.unlockDialog button img {
+.unlockDialog button svg {
   position: absolute;
   inset: 0;
   display: block;
@@ -1880,8 +1880,5 @@
 @media (prefers-color-scheme: dark) {
   .unlockDialog input {
     background: #222;
-  }
-  .unlockDialog button img {
-    filter: invert(1);
   }
 }

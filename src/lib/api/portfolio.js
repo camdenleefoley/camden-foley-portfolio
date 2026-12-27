@@ -86,7 +86,7 @@ export async function getPortfolioData({ slug, collectionSlug } = {}) {
       ? {
           ...collection,
           companyName: collection.name
-            .replace(/^(Hello|Welcome)\s+/i, "")
+            .replace(/^(Hi|Hello|Welcome)\s+/i, "")
             .replace(/(?:\s+folks)?!$/, ""),
         }
       : null,
