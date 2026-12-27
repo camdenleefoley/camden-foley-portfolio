@@ -97,3 +97,28 @@ project-specific code. A first visit still needs enough video data to decode the
 opening frame; browser preload behavior and MP4 encoding determine transfer size.
 No published media was swapped for this feature: an existing Fitbit MP4 was
 injected into browser-only test responses to verify desktop and touch playback.
+
+
+## Mobile consistency and password-dialog follow-up
+
+Phone Work and Collection grids share 10px columns, 20px rows, and the same
+scaled tile geometry; current Final and Components Figma layouts are aligned.
+The secondary mobile company list is 14px. The Collection action is the existing
+250 × 50px design size; only its first reveal plays the Portfolio entrance,
+while later clicks scroll to the same divider without replaying it. Collection
+audience/company labels render uppercase; company names are still derived from
+the existing greeting field until separate interview-role wording is supplied.
+The existing Amazon introduction was updated in place. Other tailored Collection
+records remain unchanged.
+
+Info keeps the two existing Contentful RichText paragraphs. The renderer no longer
+joins them or searches for a particular phrase; paragraph spacing follows the
+current type line-height. Figma already contains that paragraph break.
+
+The shared password dialog uses the existing Figma state SVGs and 1.2501229s
+state transitions, followed by the 450ms accepted hold. The input is 16px and
+touch opening focuses the dialog instead of summoning the keyboard. The neutral
+focus treatment replaces the browser's blue ring. Denied/retry/accepted feedback
+keeps the 350 × 100px shell and 60px button fixed, announces status to assistive
+technology, and adds no visible error-message block. Existing server password
+verification and signed sessions are unchanged.

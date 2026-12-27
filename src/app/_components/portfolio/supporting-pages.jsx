@@ -39,10 +39,7 @@ export function InfoPage({ info, footerLinks }) {
       (node) => node.content?.map((child) => child.value || "").join("") || "",
     )
     .filter((p) => p.trim());
-  const body = paragraphs
-    .join("\n")
-    .split(/\s*(?=Although grounded)/)
-    .filter(Boolean);
+  const body = paragraphs;
   return (
     <>
       <div className={styles.infoLayout}>
@@ -200,9 +197,14 @@ export function CollectionsPage({
                     scroller.getBoundingClientRect().top +
                     parseFloat(getComputedStyle(element).paddingTop) +
                     (window.matchMedia("(max-width: 959px)").matches ? 2 : 1);
-                  cancelPageEntrance(element);
-                  element.dataset.portfolioRevealing = "true";
+                  if (!full) {
+                    cancelPageEntrance(element);
+                    element.dataset.portfolioRevealing = "true";
+                  } else {
+                    delete element.dataset.portfolioRevealing;
+                  }
                   const reveal = () => {
+                    if (full) return;
                     delete element.dataset.portfolioRevealing;
                     if (
                       element.isConnected &&

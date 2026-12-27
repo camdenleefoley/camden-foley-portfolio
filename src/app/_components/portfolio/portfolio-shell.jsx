@@ -10,7 +10,7 @@ import {
   useCallback,
 } from "react";
 import { flushSync } from "react-dom";
-import { motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import Image from "next/image";
 import Artwork from "./artwork";
 import FourImageStage from "./four-image-stage";
@@ -1270,21 +1270,24 @@ export default function PortfolioShell({
             />
           ) : null}
         </main>
-        {lockTarget && (
-          <UnlockDialog
-            project={lockTarget.project}
-            reduced={reduced}
-            onClose={() => setLockTarget(null)}
-            onUnlocked={(nextAccess) => {
-              const target = lockTarget;
-              flushSync(() => {
-                setAccess(nextAccess);
-                setLockTarget(null);
-              });
-              openProjectRef.current(target.project, true, target.origin);
-            }}
-          />
-        )}
+        <AnimatePresence>
+          {lockTarget && (
+            <UnlockDialog
+              key={lockTarget.project.slug}
+              project={lockTarget.project}
+              reduced={reduced}
+              onClose={() => setLockTarget(null)}
+              onUnlocked={(nextAccess) => {
+                const target = lockTarget;
+                flushSync(() => {
+                  setAccess(nextAccess);
+                  setLockTarget(null);
+                });
+                openProjectRef.current(target.project, true, target.origin);
+              }}
+            />
+          )}
+        </AnimatePresence>
         <ProcessViewer
           key={project.sys.id}
           open={processOpen}
