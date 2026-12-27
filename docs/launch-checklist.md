@@ -127,9 +127,9 @@ verification and signed sessions are unchanged.
 ## Collection marks and vector-state refinement
 
 The password indicator now keeps one SVG vector group mounted. It uses the
-centered Figma vector geometry and rotations (arrow −135°, denied 0°, accepted −45°),
-interpolates the elbow arm into the checkmark, and transitions the denied cross
-within that moving group. The Slow-style spring retains the existing 1.2501229s
+centered vector geometry and retains the arrow-to-checkmark rotation
+(−135° to −45°). The denied X retains the arrow orientation and grows its
+opposite two arms from the same elbow path; retry retracts those arms. The Slow-style spring retains the existing 1.2501229s
 settle and 450ms accepted hold; reduced motion remains immediate. This replaces
 whole-image crossfades rather than changing authentication or state semantics.
 
@@ -157,7 +157,9 @@ remain unavailable in Production. The glyph regression check measures visible
 path outlines in all four states on mobile/desktop in light/dark themes, alongside
 continuous rotation, arm morphing, and real password authentication.
 
-The denied/retry glyph handoff uses a brief 140ms opacity blend, keeping the
-existing 1.2501229s spring rotation and checkmark timing. This avoids prolonged
-translucent arrow/X overlap without changing authentication or centered endpoints.
+All password states share one opaque path with matching corner points. Two
+collapsed arms extend to complete the denied X and retract on retry, so the
+arrow’s existing strokes remain visible throughout. There is no icon swap or
+crossfade. The arrow-to-checkmark geometry, 1.2501229s spring timing, accepted
+hold, authentication, and reduced-motion handling are retained.
 The Collection eyebrow remains “A Collection for …” by owner choice.

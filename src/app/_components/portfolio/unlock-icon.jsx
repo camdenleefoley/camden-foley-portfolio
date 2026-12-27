@@ -4,10 +4,10 @@ import { motion } from "framer-motion";
 // vector group allows rotation and arm length to interpolate instead of fading
 // between complete, flattened icon images.
 const DURATION = 1.2501229;
-const cross =
-  "M14.692289352416992 0 L16.106502532958984 1.4142135381698608 L9.742542266845703 7.77817440032959 L16.106502532958984 14.142135620117188 L14.692289352416992 15.55634880065918 L8.053275108337402 8.917333602905273 L1.4142131805419922 15.556396484375 L0 14.142183303833008 L6.3639607429504395 7.77822208404541 L0 1.4142611026763916 L1.4142131805419922 0.00004756450653076172 L8.053226470947266 6.639062404632568 L14.692289352416992 0 Z";
-const elbow = (width, height = 11) =>
-  `M0 0 L2 0 L2 ${height - 2} L${width} ${height - 2} L${width} ${height} L0 ${height} L0 0 Z`;
+// The existing elbow supplies two arms of the X. Duplicate corner points keep
+// the path topology stable while the opposite two arms extend and retract.
+const elbow = (width, extension = 0) =>
+  `M0 0 L2 0 L2 9 L${width} 9 L${width} 11 L2 11 L2 ${11 + extension} L0 ${11 + extension} L0 11 L${-extension} 11 L${-extension} 9 L0 9 L0 0 Z`;
 export default function UnlockIcon({ state, reduced }) {
   const denied = state === "denied",
     accepted = state === "accepted",
@@ -15,12 +15,6 @@ export default function UnlockIcon({ state, reduced }) {
   const transition = reduced
     ? { duration: 0 }
     : { type: "spring", duration: DURATION, bounce: 0 };
-  // Keep the glyph handoff brief: a full spring-length crossfade leaves two
-  // translucent symbols overlapping while the group rotates into place.
-  const glyphTransition = {
-    ...transition,
-    opacity: { duration: reduced ? 0 : 0.14, ease: "easeInOut" },
-  };
   return (
     <svg
       width="60"
@@ -47,46 +41,34 @@ export default function UnlockIcon({ state, reduced }) {
         initial={false}
         // Motion's SVG renderer derives transform-origin from originX/Y; a CSS
         // transformOrigin alone is replaced by its default bounding-box center.
-        style={{ originX: 0, originY: 0 }}
+        style={{ originX: 0, originY: 0, transformBox: "view-box" }}
         animate={{
           x: denied
-            ? 21.946748733520508
+            ? 23.63603896932107
             : accepted
               ? 17.928932189941406
               : 26.818019484660535,
           y: denied
-            ? 22.2218017578125
+            ? 37.77817459305202
             : accepted
               ? 31.110912703473986
               : 37.77817459305202,
-          rotate: denied ? 0 : accepted ? -45 : -135,
+          rotate: accepted ? -45 : -135,
           fill: filled ? "var(--surface)" : "var(--ink)",
         }}
         transition={transition}
       >
         <motion.path
           data-unlock-elbow
+          data-unlock-shape={
+            denied ? "cross" : accepted ? "checkmark" : "arrow"
+          }
           initial={false}
+          opacity="1"
           animate={{
-            d: elbow(
-              accepted ? 23.142135620117188 : denied ? 16.106502532958984 : 11,
-              denied ? 15.556396484375 : 11,
-            ),
-            opacity: denied ? 0 : 1,
+            d: elbow(accepted ? 23.142135620117188 : 11, denied ? 9 : 0),
           }}
-          transition={glyphTransition}
-        />
-        <motion.path
-          data-unlock-cross
-          d={cross}
-          initial={false}
-          style={{ originX: 0, originY: 0 }}
-          animate={{
-            opacity: denied ? 1 : 0,
-            scaleX: denied ? 1 : 11 / 16.106502532958984,
-            scaleY: denied ? 1 : 11 / 15.556396484375,
-          }}
-          transition={glyphTransition}
+          transition={transition}
         />
       </motion.g>
     </svg>
