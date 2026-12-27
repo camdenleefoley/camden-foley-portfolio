@@ -1,4 +1,5 @@
 "use client";
+import { MediaPlaybackBoundary } from "@/app/_components/media-playback";
 
 import {
   useEffect,
@@ -302,7 +303,11 @@ function Gallery({ section, reduced, last = false }) {
               duration: reduced || instantTrack ? 0 : 0.55,
               ease: "easeInOut",
             }}
+            onAnimationStart={() => {
+              if (gallery.current) gallery.current.dataset.mediaMoving = "true";
+            }}
             onAnimationComplete={() => {
+              if (gallery.current) delete gallery.current.dataset.mediaMoving;
               if (position === 0 || position === items.length + 1) {
                 setInstantTrack(true);
                 setPosition(active + 1);
@@ -1026,282 +1031,285 @@ export default function PortfolioShell({
   }, [ready, projects, isLocked, loadProject]);
 
   return (
-    <div
-      className={styles.preview}
-      data-input-modality="pointer"
-      onPointerDownCapture={(event) => {
-        event.currentTarget.dataset.inputModality = "pointer";
-      }}
-      onKeyDownCapture={(event) => {
-        event.currentTarget.dataset.inputModality = "keyboard";
-      }}
-      data-ready={ready}
-      aria-busy={busy || !!loading}
-      onContextMenu={(event) => {
-        if (
-          event.target instanceof Element &&
-          event.target.closest("img,video,[data-protected-media]")
-        )
-          event.preventDefault();
-      }}
-      onDragStartCapture={(event) => {
-        if (
-          event.target instanceof Element &&
-          event.target.closest("img,video,[data-protected-media]")
-        )
-          event.preventDefault();
-      }}
-    >
-      <a
-        className={styles.skipLink}
-        href={
-          supportPage
-            ? "#preview-support"
-            : open
-              ? "#fitbit-content"
-              : "#preview-work"
-        }
+    <MediaPlaybackBoundary moving={busy}>
+      <div
+        className={styles.preview}
+        data-input-modality="pointer"
+        onPointerDownCapture={(event) => {
+          event.currentTarget.dataset.inputModality = "pointer";
+        }}
+        onKeyDownCapture={(event) => {
+          event.currentTarget.dataset.inputModality = "keyboard";
+        }}
+        data-ready={ready}
+        aria-busy={busy || !!loading}
+        onContextMenu={(event) => {
+          if (
+            event.target instanceof Element &&
+            event.target.closest("img,video,[data-protected-media]")
+          )
+            event.preventDefault();
+        }}
+        onDragStartCapture={(event) => {
+          if (
+            event.target instanceof Element &&
+            event.target.closest("img,video,[data-protected-media]")
+          )
+            event.preventDefault();
+        }}
       >
-        Skip to content
-      </a>
-      <header className={styles.header}>
-        <button
-          className={styles.logo}
-          onClick={() => navigate(false)}
-          aria-label="Back to Work"
+        <a
+          className={styles.skipLink}
+          href={
+            supportPage
+              ? "#preview-support"
+              : open
+                ? "#fitbit-content"
+                : "#preview-work"
+          }
         >
-          <Image
-            className={styles.lightLogo}
-            src="/design-preview/logo.jpg"
-            width={45}
-            height={45}
-            alt="Camden Foley Design"
-            priority
-          />
-          <Image
-            className={styles.darkLogo}
-            src="/design-preview/logo-dark.jpg"
-            width={45}
-            height={45}
-            alt="Camden Foley Design"
-            priority
-            draggable={false}
-          />
-        </button>
-        <nav aria-label="Main navigation">
+          Skip to content
+        </a>
+        <header className={styles.header}>
           <button
-            aria-current={!supportPage ? "page" : undefined}
+            className={styles.logo}
             onClick={() => navigate(false)}
+            aria-label="Back to Work"
           >
-            WORK
+            <Image
+              className={styles.lightLogo}
+              src="/design-preview/logo.jpg"
+              width={45}
+              height={45}
+              alt="Camden Foley Design"
+              priority
+            />
+            <Image
+              className={styles.darkLogo}
+              src="/design-preview/logo-dark.jpg"
+              width={45}
+              height={45}
+              alt="Camden Foley Design"
+              priority
+              draggable={false}
+            />
           </button>
-          <button
-            aria-current={supportPage === "info" ? "page" : undefined}
-            onClick={() => showSupport("info")}
-          >
-            INFO
-          </button>
-        </nav>
-      </header>
-      <div
-        ref={grid}
-        id="preview-work"
-        className={styles.workScroll}
-        data-active={!open && !supportPage}
-        inert={open || !!supportPage}
-        aria-hidden={open || !!supportPage}
-      >
-        <div className={styles.workIntro} data-page-enter>
-          <h1>Portfolio</h1>
-          <div>
-            <p>Amazon • Walmart • Razer • IDEO • NewDeal</p>
-            <p>
-              Google • Meta • Verizon • Fitbit • Belkin • Herschel • J&amp;J •
-              Verb Surgical • Ford • Lilly • Michelin • Kohls • Marvin • Willow
-            </p>
+          <nav aria-label="Main navigation">
+            <button
+              aria-current={!supportPage ? "page" : undefined}
+              onClick={() => navigate(false)}
+            >
+              WORK
+            </button>
+            <button
+              aria-current={supportPage === "info" ? "page" : undefined}
+              onClick={() => showSupport("info")}
+            >
+              INFO
+            </button>
+          </nav>
+        </header>
+        <div
+          ref={grid}
+          id="preview-work"
+          className={styles.workScroll}
+          data-active={!open && !supportPage}
+          inert={open || !!supportPage}
+          aria-hidden={open || !!supportPage}
+        >
+          <div className={styles.workIntro} data-page-enter>
+            <h1>Portfolio</h1>
+            <div>
+              <p>Amazon • Walmart • Razer • IDEO • NewDeal</p>
+              <p>
+                Google • Meta • Verizon • Fitbit • Belkin • Herschel • J&amp;J •
+                Verb Surgical • Ford • Lilly • Michelin • Kohls • Marvin •
+                Willow
+              </p>
+            </div>
           </div>
-        </div>
-        <div className={styles.grid}>
-          {projects.map((p) =>
-            p.isPlaceholder ? (
-              <article
-                key={p.sys.id}
-                className={styles.workTile}
-                data-page-enter
-                aria-label={p.name + " — unpublished placeholder"}
-              >
-                <div className={styles.artwork + " " + styles.workArtwork}>
-                  <Artwork project={p} locked={isLocked(p)} />
-                </div>
-              </article>
-            ) : (
-              <button
-                key={p.sys.id}
-                className={styles.workTile}
-                data-page-enter
-                data-project-slug={p.slug}
-                onPointerEnter={() => prefetchProject(p)}
-                onFocus={() => prefetchProject(p)}
-                onTouchStart={() => prefetchProject(p)}
-                data-loading={loading === p.name}
-                aria-busy={loading === p.name}
-                ref={p.sys.id === project.sys.id ? tile : undefined}
-                onClick={(event) => openProject(p, true, event.currentTarget)}
-                aria-label={
-                  (isLocked(p) ? "Unlock " : "Open ") +
-                  p.name +
-                  (review ? " design preview" : "")
-                }
-              >
-                <div
-                  ref={p.sys.id === project.sys.id ? workArtwork : undefined}
-                  className={styles.artwork + " " + styles.workArtwork}
+          <div className={styles.grid}>
+            {projects.map((p) =>
+              p.isPlaceholder ? (
+                <article
+                  key={p.sys.id}
+                  className={styles.workTile}
+                  data-page-enter
+                  aria-label={p.name + " — unpublished placeholder"}
                 >
-                  <Artwork project={p} locked={isLocked(p)} />
-                </div>
-              </button>
-            ),
-          )}
-        </div>
-        <footer className={styles.workFooter}>
-          <div className={styles.footerLinks}>
-            {footerLinks?.map((link) => (
-              <a
-                key={link.label}
-                href={link.href}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                {link.label.toLowerCase()}
-              </a>
-            ))}
-          </div>
-          <span>
-            SITE CONTENT © CAMDEN FOLEY 2015–2026. ALL RIGHTS RESERVED.
-          </span>
-        </footer>
-      </div>
-      <main
-        id="fitbit-content"
-        ref={projectScroll}
-        className={styles.projectScroll}
-        data-active={open && !supportPage}
-        inert={!open || !!supportPage}
-        aria-hidden={!open || !!supportPage}
-        aria-label={project.name + " project"}
-      >
-        <div className={styles.projectLayout}>
-          <aside className={styles.sidebar}>
-            <div
-              ref={projectArtwork}
-              className={`${styles.artwork} ${styles.projectArtwork}`}
-            >
-              <Artwork project={project} expanded />
-            </div>
-            <div data-project-overview>
-              <Overview
-                key={project.sys.id}
-                project={project}
-                reduced={reduced}
-              />
-            </div>
-          </aside>
-          <div data-project-body className={styles.projectBody}>
-            {sections.map((section, index) => (
-              <Gallery
-                key={section.sys.id}
-                section={section}
-                last={index === sections.length - 1}
-                reduced={reduced}
-              />
-            ))}
-            <div
-              data-project-closing
-              data-page-enter
-              className={styles.closing}
-            >
-              <div className={styles.closingCopy}>
-                <Copy document={project.closing} />
-              </div>
-              {project.processSlidesCollection?.items?.length > 0 && (
+                  <div className={styles.artwork + " " + styles.workArtwork}>
+                    <Artwork project={p} locked={isLocked(p)} />
+                  </div>
+                </article>
+              ) : (
                 <button
-                  className={styles.processButton}
-                  onClick={() => setProcessOpen(true)}
+                  key={p.sys.id}
+                  className={styles.workTile}
+                  data-page-enter
+                  data-project-slug={p.slug}
+                  onPointerEnter={() => prefetchProject(p)}
+                  onFocus={() => prefetchProject(p)}
+                  onTouchStart={() => prefetchProject(p)}
+                  data-loading={loading === p.name}
+                  aria-busy={loading === p.name}
+                  ref={p.sys.id === project.sys.id ? tile : undefined}
+                  onClick={(event) => openProject(p, true, event.currentTarget)}
+                  aria-label={
+                    (isLocked(p) ? "Unlock " : "Open ") +
+                    p.name +
+                    (review ? " design preview" : "")
+                  }
                 >
-                  PROCESS&nbsp; →
+                  <div
+                    ref={p.sys.id === project.sys.id ? workArtwork : undefined}
+                    className={styles.artwork + " " + styles.workArtwork}
+                  >
+                    <Artwork project={p} locked={isLocked(p)} />
+                  </div>
                 </button>
-              )}
+              ),
+            )}
+          </div>
+          <footer className={styles.workFooter}>
+            <div className={styles.footerLinks}>
+              {footerLinks?.map((link) => (
+                <a
+                  key={link.label}
+                  href={link.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {link.label.toLowerCase()}
+                </a>
+              ))}
+            </div>
+            <span>
+              SITE CONTENT © CAMDEN FOLEY 2015–2026. ALL RIGHTS RESERVED.
+            </span>
+          </footer>
+        </div>
+        <main
+          id="fitbit-content"
+          ref={projectScroll}
+          className={styles.projectScroll}
+          data-active={open && !supportPage}
+          inert={!open || !!supportPage}
+          aria-hidden={!open || !!supportPage}
+          aria-label={project.name + " project"}
+        >
+          <div className={styles.projectLayout}>
+            <aside className={styles.sidebar}>
+              <div
+                ref={projectArtwork}
+                className={`${styles.artwork} ${styles.projectArtwork}`}
+              >
+                <Artwork project={project} expanded />
+              </div>
+              <div data-project-overview>
+                <Overview
+                  key={project.sys.id}
+                  project={project}
+                  reduced={reduced}
+                />
+              </div>
+            </aside>
+            <div data-project-body className={styles.projectBody}>
+              {sections.map((section, index) => (
+                <Gallery
+                  key={section.sys.id}
+                  section={section}
+                  last={index === sections.length - 1}
+                  reduced={reduced}
+                />
+              ))}
+              <div
+                data-project-closing
+                data-page-enter
+                className={styles.closing}
+              >
+                <div className={styles.closingCopy}>
+                  <Copy document={project.closing} />
+                </div>
+                {project.processSlidesCollection?.items?.length > 0 && (
+                  <button
+                    className={styles.processButton}
+                    onClick={() => setProcessOpen(true)}
+                  >
+                    PROCESS&nbsp; →
+                  </button>
+                )}
+              </div>
             </div>
           </div>
-        </div>
-      </main>
-      <main
-        id="preview-support"
-        ref={supportScroll}
-        className={styles.supportScroll}
-        data-active={!!supportPage}
-        inert={!supportPage}
-        aria-hidden={!supportPage}
-        aria-label={
-          supportPage === "collections"
-            ? (collection?.companyName || "Portfolio") + " collection"
-            : "About Camden"
-        }
-      >
-        {supportContent === "info" ? (
-          <InfoPage info={info} footerLinks={footerLinks} />
-        ) : null}
-        {supportContent === "collections" ? (
-          <CollectionsPage
-            projects={projects}
-            footerLinks={footerLinks}
+        </main>
+        <main
+          id="preview-support"
+          ref={supportScroll}
+          className={styles.supportScroll}
+          data-active={!!supportPage}
+          inert={!supportPage}
+          aria-hidden={!supportPage}
+          aria-label={
+            supportPage === "collections"
+              ? (collection?.companyName || "Portfolio") + " collection"
+              : "About Camden"
+          }
+        >
+          {supportContent === "info" ? (
+            <InfoPage info={info} footerLinks={footerLinks} />
+          ) : null}
+          {supportContent === "collections" ? (
+            <CollectionsPage
+              projects={projects}
+              footerLinks={footerLinks}
+              reduced={reduced}
+              collection={collection}
+              isLocked={isLocked}
+              onPrefetch={prefetchProject}
+              onProject={openProject}
+            />
+          ) : null}
+        </main>
+        {lockTarget && (
+          <UnlockDialog
+            project={lockTarget.project}
             reduced={reduced}
-            collection={collection}
-            isLocked={isLocked}
-            onPrefetch={prefetchProject}
-            onProject={openProject}
+            onClose={() => setLockTarget(null)}
+            onUnlocked={(nextAccess) => {
+              const target = lockTarget;
+              flushSync(() => {
+                setAccess(nextAccess);
+                setLockTarget(null);
+              });
+              openProjectRef.current(target.project, true, target.origin);
+            }}
           />
-        ) : null}
-      </main>
-      {lockTarget && (
-        <UnlockDialog
-          project={lockTarget.project}
+        )}
+        <ProcessViewer
+          key={project.sys.id}
+          open={processOpen}
+          onClose={() => setProcessOpen(false)}
+          slides={project.processSlidesCollection?.items?.filter(Boolean) || []}
+          projectName={project.name}
           reduced={reduced}
-          onClose={() => setLockTarget(null)}
-          onUnlocked={(nextAccess) => {
-            const target = lockTarget;
-            flushSync(() => {
-              setAccess(nextAccess);
-              setLockTarget(null);
-            });
-            openProjectRef.current(target.project, true, target.origin);
-          }}
         />
-      )}
-      <ProcessViewer
-        key={project.sys.id}
-        open={processOpen}
-        onClose={() => setProcessOpen(false)}
-        slides={project.processSlidesCollection?.items?.filter(Boolean) || []}
-        projectName={project.name}
-        reduced={reduced}
-      />
-      {loading ? (
-        <div className={styles.srOnly} role="status">
-          Loading {loading}…
-        </div>
-      ) : null}
-      {loadError ? (
-        <div className={styles.previewNotice} role="alert">
-          {loadError}
-        </div>
-      ) : null}
-      <div
-        ref={transitionHost}
-        data-transition-layer
-        className={styles.transitionHost}
-        aria-hidden="true"
-      />
-    </div>
+        {loading ? (
+          <div className={styles.srOnly} role="status">
+            Loading {loading}…
+          </div>
+        ) : null}
+        {loadError ? (
+          <div className={styles.previewNotice} role="alert">
+            {loadError}
+          </div>
+        ) : null}
+        <div
+          ref={transitionHost}
+          data-transition-layer
+          className={styles.transitionHost}
+          aria-hidden="true"
+        />
+      </div>
+    </MediaPlaybackBoundary>
   );
 }
