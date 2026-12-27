@@ -62,33 +62,110 @@ function AnimatedImage({ src, contentType, animate = true, ...props }) {
     />
   );
 }
+// Derived browser posters are reused across responsive copies of the same asset.
+// Keep this bounded: no uploaded asset or Contentful record is created.
+const videoPosters = new Map();
 function ManagedVideo({
   src,
   contentType,
   controls = true,
+  animate = true,
   fill = false,
   style,
   ...props
 }) {
   const element = useRef(null),
-    allowed = useMediaPlayback(element),
-    resume = useRef(false);
+    visible = useMediaPlayback(element),
+    allowed = visible && animate,
+    resume = useRef(false),
+    [ready, setReady] = useState(false),
+    [hovered, setHovered] = useState(false),
+    [preferences, setPreferences] = useState({ hover: false, reduced: false }),
+    [poster, setPoster] = useState(() => videoPosters.get(src)),
+    [playing, setPlaying] = useState(false),
+    [manualPlayback, setManualPlayback] = useState(false);
+
+  useEffect(() => {
+    const hover = window.matchMedia("(hover: hover) and (pointer: fine)"),
+      reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const update = () =>
+      setPreferences({ hover: hover.matches, reduced: reduced.matches });
+    update();
+    hover.addEventListener("change", update);
+    reduced.addEventListener("change", update);
+    return () => {
+      hover.removeEventListener("change", update);
+      reduced.removeEventListener("change", update);
+    };
+  }, []);
+
+  useEffect(() => {
+    const video = element.current;
+    const target = video.closest("[data-project-slug]") || video;
+    const enter = () => setHovered(true),
+      leave = () => setHovered(false);
+    target.addEventListener("pointerenter", enter);
+    target.addEventListener("pointerleave", leave);
+    target.addEventListener("focusin", enter);
+    target.addEventListener("focusout", leave);
+    return () => {
+      target.removeEventListener("pointerenter", enter);
+      target.removeEventListener("pointerleave", leave);
+      target.removeEventListener("focusin", enter);
+      target.removeEventListener("focusout", leave);
+    };
+  }, []);
+
+  const capturePoster = (video) => {
+    if (!poster && video.readyState >= 2 && video.videoWidth) {
+      try {
+        const canvas = document.createElement("canvas"),
+          scale = Math.min(1, 1280 / video.videoWidth);
+        canvas.width = Math.round(video.videoWidth * scale);
+        canvas.height = Math.round(video.videoHeight * scale);
+        canvas
+          .getContext("2d")
+          .drawImage(video, 0, 0, canvas.width, canvas.height);
+        const image = canvas.toDataURL("image/jpeg", 0.85);
+        if (videoPosters.size >= 24)
+          videoPosters.delete(videoPosters.keys().next().value);
+        videoPosters.set(src, image);
+        setPoster(image);
+      } catch {
+        // Native paused first-frame rendering also works if canvas export is unavailable.
+      }
+    }
+    setReady(true);
+  };
+
   useEffect(() => {
     const video = element.current;
     if (!video) return;
-    if (!allowed) {
-      resume.current = !video.paused || resume.current;
-      video.pause();
-    } else if (!controls || resume.current) {
-      video.play().catch(() => {});
-      resume.current = false;
+    const shouldPlay =
+      allowed &&
+      ready &&
+      (controls
+        ? resume.current || !video.paused
+        : !preferences.reduced && (!preferences.hover || hovered));
+    if (shouldPlay) {
+      const timer = setTimeout(() => {
+        video.play().catch(() => setManualPlayback(true));
+        resume.current = false;
+      }, 120);
+      return () => clearTimeout(timer);
     }
-  }, [allowed, controls]);
+    if (controls) resume.current = !video.paused || resume.current;
+    video.pause();
+    if (!controls && ready && video.currentTime > 0.01)
+      video.currentTime = 0.001;
+  }, [allowed, ready, controls, hovered, preferences]);
+
   return (
     <video
       {...props}
       ref={element}
-      src={src}
+      src={src.includes("#") ? src : src + "#t=0.001"}
+      poster={poster}
       crossOrigin="anonymous"
       style={
         fill
@@ -101,14 +178,21 @@ function ManagedVideo({
             }
           : style
       }
-      controls={controls}
+      controls={controls || manualPlayback}
       muted={!controls}
       loop={!controls}
       playsInline
-      preload={allowed ? "metadata" : "none"}
+      preload={visible ? "metadata" : "none"}
       controlsList="nodownload"
       disablePictureInPicture={!controls}
+      onLoadedData={(event) => capturePoster(event.currentTarget)}
+      onPlay={(event) => {
+        if (!allowed) event.currentTarget.pause();
+        else setPlaying(true);
+      }}
+      onPause={() => setPlaying(false)}
       data-animated-media="video"
+      data-media-playing={playing && allowed}
     />
   );
 }
@@ -129,7 +213,9 @@ export default function ProjectMedia({
   if (isVideo(contentType, src))
     return (
       <ManagedVideo
+        key={src}
         src={src}
+        animate={animate}
         contentType={contentType}
         width={width}
         height={height}
